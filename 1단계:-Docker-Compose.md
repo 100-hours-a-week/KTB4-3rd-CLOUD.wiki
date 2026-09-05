@@ -96,12 +96,11 @@ moyeota-db-dev
 </ul>
 <h3>이미지 태그 방식</h3>
 <p>ECR 리포지토리에 프로젝트명/컴포넌트로 작성하고 이미지 태그는 sha로 관리한다.</p>
-```yaml
-- ECR Repository
+<pre><code>- ECR Repository
 moyeota/api
 moyeota/nginx
 moyeota/next
 
 - Image
-moyeota/api:sha-a1b2c3d4
-```
+moyeota/api:sha-a1b2c3d4</pre></code>
+
