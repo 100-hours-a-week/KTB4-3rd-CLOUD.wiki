@@ -9,8 +9,27 @@ t3.large | 2 vCPU / 8 GiB
 t3.medium | 2 vCPU / 4 GiB
 t3.medium + swap | 2 vCPU/ 4 GiB +
 
+<h2>컨테이너 구성</h2>
+<p>모여타를 구성하는 애플이케이션 서비스는 독립적인 컨테이너로 분리해 아래의 역할을 수행한다.</p>
+<ul>
+<li>Nginx : 외부 HTTPS 진입점과 Reverse Proxy</li>
+<li>Next.js: SSR과 프론트엔드 제공</li>
+<li>Spring Boot: 회원·게시글·매칭·정산·WebSocket</li>
+<li>MySQL: 영속적인 서비스 상태 저장</li>
+<li>FastAPI: AI 요청과 외부 AI API 연동(V1에서 제외)</li>
+</ul>
+<h3>컨테이너별 초기 리소스 가정</h3>
+
+컨테이너 | CPU 제한 | RAM 제한 | Swap
+-- | -- | -- | --
+Nginx | 0.25 vCPU | 128MB | 사용 금지
+Next.js SSR | 0.5 vCPU | 512MB | 사용 금지
+Spring Boot | 0.75 vCPU | 768MB | 최대 256MB
+MySQL | 0.5 vCPU | 768MB | 사용 금지
 
 <p>전체 컨테이너 RAM의 상한는 2.2 GB로 나머지의 경우 Docker, SSM, CloudWatch Agent, 파일 캐시, 여유 공간으로 사용한다.</p>
+
+
 <h3>도커 네트워크 설정</h3>
 <p>V1에서의 컨테이너간 통신 흐름은 다음과 같다. 여기서 보안성이 중요한 MySQL 컨테이너는 외부 인터넷이나 Nginx, Next.js에 직접 노출되면 안된다. SpringBoot 만 DB에 접근할 수 있는 권한을 가진다. 따라서 네트워크 세그멘테이션 패턴으로 DB와 다른 서비스의 네트워크를 격리한다.</p>
 <pre><code>사용자
@@ -77,4 +96,3 @@ moyeota-db-dev
 </ul>
 <h3>이미지 태그 방식</h3>
 <p>ECR 리포지토리에 프로젝트명/컴포넌트로 작성하고 이미지 태그는 sha로 관리한다.</p>
-<!-- notionvc: d33bbcb1-286e-4611-b5c4-65cf11542c8b -->
