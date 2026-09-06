@@ -27,6 +27,8 @@ CD의 성공 기준을 아래 세가지로 정의한다.
 | Prod 전달 | 승인된 Dev 릴리즈의 `release_id` 또는 `v*` 태그 | 동일 Digest 확인, Production 승인 대기, 배포 준비 | Prod에는 변경 없음 |
 | Prod 배포 | Production 환경 승인 | Compose 배포, health/readiness, smoke test, 관찰 | 자동 rollback 조건 또는 담당자 판단 |
 | 긴급 rollback | `workflow_dispatch`로 이전 `release_id` 선택 | 이전 Digest 배포 및 검증 | rollback 자체가 실패하면 장애 대응 절차로 전환 |
+
+
 Prod의 `push to main`을 사용해야 한다면, 해당 이벤트에서 바로 무인 배포하지 않고 “릴리즈 후보 생성 → Production 승인 → 배포” 단계로 나눈다. 단순히 `main`에 push되었다는 이유만으로 운영 변경이 실행되면 검증된 Dev artifact를 정확히 승격하기 어렵다.
 
 ## Artifact와 이미지 승격
