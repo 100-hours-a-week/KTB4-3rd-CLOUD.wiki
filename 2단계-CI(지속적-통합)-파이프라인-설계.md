@@ -264,7 +264,7 @@ ECR Lifecycle Policy를 사용해 자동으로 오래된 이미지를 정리한�
 | `rc-*` | 최근 10개 또는 30일 | QA 재검증 |
 | `prod-*` | 최근 10개 이상 | 운영 롤백 |
 | 현재 운영 중인 이미지 | 삭제 금지 | 장애 대응 보장 |
-
+위 보존 수치는 부하 테스트 전의 초기 권장값이며, 실제 이미지 생성 빈도와 롤백 요구에 따라 조정한다.
 Prod 이미지와 현재 Dev에서 사용 중인 이미지는 Lifecycle Policy로 삭제되지 않도록 별도로 보호한다. 이미지 정리 전에는 현재 배포 중인 digest와 삭제 대상이 아닌지 확인해야 한다.
 ---
 ## CI 단계
@@ -317,7 +317,6 @@ org.opencontainers.image.created
 - Dev 또는 Prod 배포 대상에 digest 지정
 - 배포 후 smoke test
 ```
-
 ECR 접근 권한은 CI에 장기 AWS Access Key를 저장하기보다 단기 권한을 사용하는 방식으로 관리한다. Repository 정책과 IAM을 통해 서비스별 Push·Pull 권한을 분리한다. 
 ---
 ---
@@ -330,5 +329,5 @@ ECR 접근 권한은 CI에 장기 AWS Access Key를 저장하기보다 단기 �
 5. 1인이 운영하더라도 별도의 이미지 관리 서버나 수동 배포 스크립트가 필요하지 않아야 한다.
 따라서 모여타 V1에서는 **ECR Private Repository + 커밋 SHA 기반 Immutable 이미지 + Semantic Version 릴리즈 태그 + 자동 Lifecycle Policy** 조합을 사용한다.
 
-## CI 다이어그램
-![](https://prod-files-secure.s3.us-west-2.amazonaws.com/227fcb5d-94d8-43c7-9837-a6e78a0a4b17/a587765b-3e37-40c4-ba53-92397e991c52/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466UINVBBST%2F20260906%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260906T111148Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEFcaCXVzLXdlc3QtMiJGMEQCIB%2B65sGR5wBKwshgW3OBK2FlwPv7sW5Q4YPOZhweyUvcAiB1pzFyNROoNOhXEBCtwwInH6S2u8Mkq3eLl3wEZOaopir%2FAwggEAAaDDYzNzQyMzE4MzgwNSIMgi6v5nApXtLYhIPsKtwD97aXVkrEvy%2FlbHKcAqiYLqk0UoHm6yMoEAWtvfWH5FPD%2BdGEOZErJ1uuMBEPH9FF9a1er6E%2FQj0MhLTXStBv%2F0I4ib%2B8q3YZonoepWQJyd29Wsb6Iub%2FP%2BZROX8eRDrX5B9VsGNI4bu1Shu30xm1tjepQCUZQsHdw83%2FgorLqhWQtHPKDGndCe8LOgbthced3IQDeRKSymYFYYBP8bEndbfTJivQMuHKNgPCsaKNO45IPjCqJOje%2FFO%2BP4MgGkMls10Xt08yTJQ%2BIKbo9KDrlp4673zY6pmG3dqIDJBRXOSm8Nk8sqMpVXM2J%2FCUNwNAc4%2B5jaQyvIyDo0I97KRt9ER6fD65YmgK0%2BGmA8C0PtdhumffHU6WvgFHpWI2d3OL9qSmcuJpPhA%2Bp2pfGccgWQQBFmbdPAfG6raylTgVAJuYfwXXCgdD18A4eu2tQPAGjly%2BjV0F%2FP%2B5MYnZAkGB2tIDV%2BOvV6QyrcHWyA23cYEsUWzW%2F4cS8lNqCMxxcTz0oeUd5PtdXaEsQyUVG6ho4iMnVZI1y8GDeFTIXnoONKbGpzAFvzEfnW5fcJeVVcaNGRSxmqxJ8ULVZ2iwfiidZIaiPHC2qUWmU8YJCI7YGF0z%2F6AEeJEkt%2FR5Uakw3aH01AY6pgHSRqptNywM6sPYDrpaKvBz9ZVrQ92j0WYI53JKFqRVsXCJHXKY9hrUBwcUX4TkinnBlwJje1XHPi7w3OhbauxRhQ9IBR8rroD9GswjVtJd2hkO%2BOzNYEY3wH47qSTUzLhleREbhwPuPCKbLKqTSBryORTqgLIOFvj5M0uIUyWo7c2WxzP26XwFeUb1VX8ZT24rEemyPSGoPIphBaYj5PP1eQgwkzIa&X-Amz-Signature=ae864dc78169cade8e843aba16a30210c1501c796eb705d1d5a92d56c2609757&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject)
+## CI 다이어 그램
+![](https://prod-files-secure.s3.us-west-2.amazonaws.com/227fcb5d-94d8-43c7-9837-a6e78a0a4b17/a587765b-3e37-40c4-ba53-92397e991c52/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB4666CJ556LQ%2F20260906%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260906T120342Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEFwaCXVzLXdlc3QtMiJHMEUCIG0peh%2Ffg2uzwy9y4Ju%2FeIPSsPbCB%2FRENEbp1busjrEIAiEA2MLxGRyzUxPK41%2FHBMbhAg31wk92OQV49%2FKfgvotIcQq%2FwMIJRAAGgw2Mzc0MjMxODM4MDUiDLi1cQQScISHzc0UeCrcA2UV3QzH0Jeg52q1n8%2FGCkcgSPzrpcOV9JE78QdlCn4MOVM%2BM2E7pvyHbTmyBN6Bsvv12TXc412SfzsnorkB3C4P3J38fwb%2FNRavUUabUxxYDXmNynI0n2aTbvsQSZUSq6z5L7IuvhFh8TiTaFrC65iYrcwKmzA4eASghKKIFyD7udWU7oQrt5kmH4yvfwYVPzODBRQZTIkcGs%2BEQnaoJY17nTWxWG0Mqa4OhwlJ47CGwYI67WDN4RVIaZ2itHcR29MrcTbM2S%2BMLwtYp8IEd7r9X%2BvElll3VdigL9E4RH8Ls%2BT4PQW%2FNWBBEcFSVP2qrbIC3Zy4R%2Fi6snT9CThW808wkbpsM5HI069o34Kh84kMe4F25aqYz5Espjb2aiZZunxJKcvVQ3Qy1skdFBz9%2FOvVnHCOFDzDpALey1%2BQWOGv6uq3mbYFUBkDbX4xumHe671OEG3im8RErfhjlNKHv02TZYx1%2FcTQWStpClxo645lXoeWaA%2B4VbRnRE9aWMfvNtgfdzUNch6yP15XO3NbGvI8ybsf6orr1AIP5sjvutCtqcda1BkTOHkXURjuOpvQxaTwPd8%2FBBS5eqRqWJn9zKLrrKNv6K0igamg9oE4RSTH24srkykKN7CJZUgoMM2s9dQGOqUBv8MqHaz8fNa2gNqtwPCHwrFd1FIP2gwhR0Tr7nVK3PoHs3f77nkh6HcUW39LXqbgoGxvLv3YXl6w5b5J3Qj8JP8wCT9wo0emHP5LGwg54SQyKmzvopqKO39q9QlKW255R9aFlLrx7S2Dzg9oRvcRBFTbxmSx7XHuT6v8KjSFQ2%2Fync9hnKjyXf8EYw4bT4rtSlJdMOJcSJVMZztyjQ3aW184%2F4a9&X-Amz-Signature=388f077eb5916ba421890382d04bf44654e9c12728a0fbe74363d80657d3db58&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject)
