@@ -4,64 +4,28 @@
  
 ## CI 트리거 정책
 프론트엔드, 백엔드, AI는 독립 레포에서 PR 기반 CI를 운영한다. 단 CI 실행 범위는 레포 단위가 아니라 변경 영향도에 따라 결정한다.
-<empty-block/>
+
 모여타 V1은 핵심 기능 수가 많고 프론트엔드, 백엔드, AI 기능이 서로 연결되어 있다. 따라서 각 레포의 테스트가 개별적으로 통과하더라도 실제 서비스 조합에서는 여러 처리 로직 흐름에서 문제가 발생할 수 있다. 
 이러한 호환성 문제를 기능 별 개발 후반이나 배포 직전에 발견할 수록 수정 비용이 커진다. 따라서 PR 단계에서 빠르게 발견할 수 있도록 CI 범위를 분리해서 운영한다. 
-<empty-block/>
+
 모든 PR에서 전체 테스트를 실행하면 CI 대기 기간이 길어지고 개발자들이 CI를 우회하려 하기 때문에 빌드 시간은 10분이내로 유지하도록 한다. 테스트와 피드백 주기를 짧게 가져가는 것이 필요하다. 
-<empty-block/>
+
 ### 브랜치 정책
-<table header-row="true">
-<tr>
-<td>브랜치</td>
-<td>용도</td>
-<td>생성 기준</td>
-<td>PR 대상</td>
-</tr>
-<tr>
-<td>`feat/*`</td>
-<td>신규 기능 개발</td>
-<td>`dev`</td>
-<td>`dev`</td>
-</tr>
-<tr>
-<td>`fix/*`</td>
-<td>Dev 또는 테스트에서 발견된 오류 수정</td>
-<td>`dev`</td>
-<td>`dev`</td>
-</tr>
-<tr>
-<td>`refactor/*`</td>
-<td>기능 변경 없는 구조 개선</td>
-<td>`dev`</td>
-<td>`dev`</td>
-</tr>
-<tr>
-<td>`chore/*`</td>
-<td>설정·의존성·빌드 작업</td>
-<td>`dev`</td>
-<td>`dev`</td>
-</tr>
-<tr>
-<td>`test/*`</td>
-<td>테스트 추가·수정</td>
-<td>`dev`</td>
-<td>`dev`</td>
-</tr>
-<tr>
-<td>`hotfix/*`</td>
-<td>Prod 긴급 장애 수정</td>
-<td>`main`</td>
-<td>`main`, 이후 `dev` 동기화</td>
-</tr>
-</table>
-<callout>
-	`fix`와 `hotfix`의 구분
-	`fix/*`와 `hotfix/*`는 구분하는 것이 좋습니다.
-	- `fix/*`: Dev, QA, 테스트 과정에서 발견한 오류 수정
-	- `hotfix/*`: 이미 Prod에 반영된 장애를 긴급 수정
-	hotfix는 main에서 생성한다. 
-</callout>
+| 브랜치 | 용도 | 생성 기준 | PR 대상 |
+| --- | --- | --- | --- |
+| `feat/*` | 신규 기능 개발 | `dev` | `dev` |
+| `fix/*` | Dev 또는 테스트에서 발견된 오류 수정 | `dev` | `dev` |
+| `refactor/*` | 기능 변경 없는 구조 개선 | `dev` | `dev` |
+| `chore/*` | 설정·의존성·빌드 작업 | `dev` | `dev` |
+| `test/*` | 테스트 추가·수정 | `dev` | `dev` |
+| `hotfix/*` | Prod 긴급 장애 수정 | `main` | `main`, 이후 `dev` 동기화 |
+> **Callout**
+>
+> `fix`와 `hotfix`의 구분
+> `fix/*`와 `hotfix/*`는 구분하는 것이 좋습니다.
+> - `fix/*`: Dev, QA, 테스트 과정에서 발견한 오류 수정
+> - `hotfix/*`: 이미 Prod에 반영된 장애를 긴급 수정
+> hotfix는 main에서 생성한다. 
 브랜치에 대한 직접 push는 제한하고, 가능한 한 PR과 자동화된 merge queue를 통해 변경을 반영한다. 각 작업 브랜치는 dev를 대상으로 PR을 생성한다. 
 ```plain text
 1. dev에서 작업 브랜치 생성
@@ -76,7 +40,7 @@
 ```
 위 단계에서 고려한 지점은 **작업 브랜치의 CI가 성공했다고 바로 ****`dev`****에 병합하지 않도록 merge queue에서 실제 누적 변경 상태를 검증한 후 병합한다. **
 V1애서는 개발과 피드백 속도가 중요하기 때문에 브랜치 기반으로 운영하는 것이 중요하다.
-<empty-block/>
+
 ### CI와 배포 범위
 작업 브랜치에서는 빠른 CI를 실행하도록 한다. 
 ```yaml
@@ -86,7 +50,7 @@ V1애서는 개발과 피드백 속도가 중요하기 때문에 브랜치 기�
 - 빌드
 - 기본 startup smoke test
 ```
-<empty-block/>
+
 `dev` 병합 시에는 기본 CI 테스트에 아래 내용을 추가 테스트한다. 
 ```yaml
 - 프론트엔드·백엔드·AI 통합 테스트
@@ -94,35 +58,22 @@ V1애서는 개발과 피드백 속도가 중요하기 때문에 브랜치 기�
 - 핵심 사용자 시나리오 smoke test
 - 변경된 API·AI 응답 계약 검증
 ```
-<empty-block/>
+
 작업 브랜치마다 공용 Dev 환경에 배포하면 여러 개발자의 변경이 서로 덮어쓰일 수 있다.
-<table header-row="true">
-<tr>
-<td>브랜치</td>
-<td>목적</td>
-<td>주요 트리거</td>
-</tr>
-<tr>
-<td>`dev`</td>
-<td>여러 기능을 통합하는 개발 환경</td>
-<td>PR merge, dev 배포</td>
-</tr>
-<tr>
-<td>`main`</td>
-<td>릴리즈 후보 및 운영 배포 기준</td>
-<td>release PR merge, prod 정기 배포 </td>
-</tr>
-</table>
-<empty-block/>
+| 브랜치 | 목적 | 주요 트리거 |
+| --- | --- | --- |
+| `dev` | 여러 기능을 통합하는 개발 환경 | PR merge, dev 배포 |
+| `main` | 릴리즈 후보 및 운영 배포 기준 | release PR merge, prod 정기 배포 |
+
 ### 파트별 CI 트리거 정책
 모든 파트의 CI는 PR 이벤트를 기준으로 실행한다. 작업 브랜치에 push할 때도 CI를 실행할 수 있지만, 실제 병합 가능 여부를 판단하는 기준은 `dev` 또는 `main`을 대상으로 생성된 PR의 CI 결과로 한다.
-<empty-block/>
+
 파트별 CI 결과는 다음과 같이 구분한다.
 - 자체 코드 검증: 각 파트의 필수 CI
 - 레포 간 계약 검증: API, 이벤트, AI 응답 변경 시 실행
 - 전체 통합 검증: `dev` 병합 또는 핵심 기능 변경 시 실행
 - 운영 배포 검증: `main` 병합 및 릴리즈 태그 기준 실행
-<empty-block/>
+
 #### 백엔드 CI 트리거 정책
 백엔드는 프론트엔드와 AI가 사용하는 API와 데이터 구조를 제공한다. 기본 CI는 dev 또는 main으로 PR을 생성하거나 새로운 커밋을 push하면 기본 CI를 가능한 작업으로 나눠 병렬로 실행한다.
 ```yaml
@@ -145,7 +96,7 @@ dev 병합
 → 핵심 API smoke test
 ```
 `main`에 병합될 때는 Prod 배포 후보 이미지를 생성하되, 즉시 운영 환경에 배포하지 않는다. QA가 승인한 이후 릴리즈 태그와 연결해 Prod 배포 대상으로 확정한다.
-<empty-block/>
+
 ### 프론트엔드 CI 트리거 정책
 프론트엔드는 사용자 핵심 흐름을 직접 구성하므로, 단순한 화면 변경과 백엔드·AI 연동 변경을 구분한다.
 #### 기본 CI
@@ -176,48 +127,20 @@ dev 병합
 → 핵심 사용자 시나리오 smoke test
 ```
 프론트엔드에서 실제 백엔드와 AI를 호출하는 테스트는 모든 PR에서 실행하지 않는다. API, 인증, AI 연동과 관련된 변경이 있는 경우에만 테스트 범위를 확장한다.
-<empty-block/>
+
 ## CI 실패 처리 정책
 CI 실패 시 자동으로 실패를 무시하거나 `dev`에 병합하지 않는다. 실패한 변경은 원인이 확인되고 필요한 검증이 완료될 때까지 병합 대상에서 제외한다.
 ### 실패 유형별 처리
-<table header-row="true">
-<tr>
-<td>실패 유형</td>
-<td>처리</td>
-</tr>
-<tr>
-<td>코드·단위 테스트 실패</td>
-<td>PR 병합 차단, 담당자가 수정</td>
-</tr>
-<tr>
-<td>빌드 실패</td>
-<td>PR 병합 및 Dev 배포 차단</td>
-</tr>
-<tr>
-<td>API 계약 테스트 실패</td>
-<td>제공 팀과 소비 팀이 공동 확인</td>
-</tr>
-<tr>
-<td>통합 테스트 실패</td>
-<td>해당 merge queue 중단, 문제 조합 기록</td>
-</tr>
-<tr>
-<td>외부 API 일시 장애</td>
-<td>제한된 횟수로 재시도 후 인프라 장애로 분류</td>
-</tr>
-<tr>
-<td>Dev 배포 후 smoke test 실패</td>
-<td>다음 병합 중단, 이전 이미지로 Dev 롤백</td>
-</tr>
-<tr>
-<td>Main 릴리즈 테스트 실패</td>
-<td>QA 승인 및 Prod 배포 차단</td>
-</tr>
-<tr>
-<td>보안·의존성 검사 실패</td>
-<td>예외 승인 전까지 병합 차단</td>
-</tr>
-</table>
+| 실패 유형 | 처리 |
+| --- | --- |
+| 코드·단위 테스트 실패 | PR 병합 차단, 담당자가 수정 |
+| 빌드 실패 | PR 병합 및 Dev 배포 차단 |
+| API 계약 테스트 실패 | 제공 팀과 소비 팀이 공동 확인 |
+| 통합 테스트 실패 | 해당 merge queue 중단, 문제 조합 기록 |
+| 외부 API 일시 장애 | 제한된 횟수로 재시도 후 인프라 장애로 분류 |
+| Dev 배포 후 smoke test 실패 | 다음 병합 중단, 이전 이미지로 Dev 롤백 |
+| Main 릴리즈 테스트 실패 | QA 승인 및 Prod 배포 차단 |
+| 보안·의존성 검사 실패 | 예외 승인 전까지 병합 차단 |
 #### CI 실패 알림 처리
 기존 팀은 깃허브와 디스코드 기반으로 협업 환경을 구축하였기 때문에 CI 테스트에 대한 알림을 디스코드 웹 훅을 통해 전달하는 것을 고려했다. 
 모여타 V1은 Prod에 매일 배포하는 구조가 아닌 주 1\~2회 정기 배포하고 QA 승인 후 수동 배포한다. 실시간 장애 대응 시스템이 아니기 때문에 아래 정도의 알림이 적절하다고 판단된다.
@@ -229,7 +152,7 @@ Prod 배포 시작·성공·실패·롤백 알림
 전체 통합 테스트 실패 알림
 ```
 PR 단위 테스트 실패까지 디스코드로 보내면 알림이 지나치게 많아 지기 때문에 서비스 환경에 영향을 주는 실패만 전달한다.
-<empty-block/>
+
 ## 도커 이미지 관리 정책
 모여타 V1은 프론트엔드, 백엔드, AI가 독립적으로 개발되지만 최종적으로는 하나의 사용자 흐름을 구성한다. 따라서 이미지 관리의 핵심은 단순히 이미지를 저장하는 것이 아니라 다음을 보장하는 것이다.
 - 어떤 소스 커밋에서 이미지가 생성되었는지 추적
@@ -238,7 +161,7 @@ PR 단위 테스트 실패까지 디스코드로 보내면 알림이 지나치�
 - 장애 발생 시 이전 정상 이미지로 빠른 롤백
 - 1인이 운영해도 수동 관리가 누적되지 않는 구조
 특히 V1은 기능 간 의존성이 높기 때문에 환경마다 이미지를 다시 빌드하면 테스트한 코드와 실제 배포된 코드가 달라질 수 있다. 따라서 **이미지는 한 번 빌드하고, 환경별로 동일한 이미지를 승격하는 방식**을 기본으로 한다.
-<empty-block/>
+
 ## 이미지 레지스트리
 ### 이미지 레지스트리 선택
 팀의 개발 환경은 Github와 AWS로 관리되고 있다. 또한 각각의 레포지토리로 분리된다. 
@@ -329,43 +252,18 @@ main 병합
 → 동일 이미지 digest를 Prod로 승격
 ```
 Prod 배포 시 새 이미지를 다시 빌드하지 않는다. Dev 또는 QA에서 검증한 동일한 이미지 digest를 Prod에 배포해야 환경별 결과 차이를 방지할 수 있다.
-<empty-block/>
+
 ---
 ## 이미지 수명주기 관리
 ECR Lifecycle Policy를 사용해 자동으로 오래된 이미지를 정리한다. ECR은 태그 패턴이나 이미지 보존 개수를 기준으로 Lifecycle Policy를 설정할 수 있다. 
 초기 운영 정책은 다음과 같이 설정할 수 있다.
-<table header-row="true">
-<tr>
-<td>이미지 유형</td>
-<td>초기 보존 기준</td>
-<td>이유</td>
-</tr>
-<tr>
-<td>`pr-*`</td>
-<td>7일 또는 최근 20개</td>
-<td>통합 테스트용 임시 이미지</td>
-</tr>
-<tr>
-<td>`dev-*`</td>
-<td>최근 20\~30개</td>
-<td>Dev 장애 롤백</td>
-</tr>
-<tr>
-<td>`rc-*`</td>
-<td>최근 10개 또는 30일</td>
-<td>QA 재검증</td>
-</tr>
-<tr>
-<td>`prod-*`</td>
-<td>최근 10개 이상</td>
-<td>운영 롤백</td>
-</tr>
-<tr>
-<td>현재 운영 중인 이미지</td>
-<td>삭제 금지</td>
-<td>장애 대응 보장</td>
-</tr>
-</table>
+| 이미지 유형 | 초기 보존 기준 | 이유 |
+| --- | --- | --- |
+| `pr-*` | 7일 또는 최근 20개 | 통합 테스트용 임시 이미지 |
+| `dev-*` | 최근 20\~30개 | Dev 장애 롤백 |
+| `rc-*` | 최근 10개 또는 30일 | QA 재검증 |
+| `prod-*` | 최근 10개 이상 | 운영 롤백 |
+| 현재 운영 중인 이미지 | 삭제 금지 | 장애 대응 보장 |
 위 보존 수치는 부하 테스트 전의 초기 권장값이며, 실제 이미지 생성 빈도와 롤백 요구에 따라 조정한다.
 Prod 이미지와 현재 Dev에서 사용 중인 이미지는 Lifecycle Policy로 삭제되지 않도록 별도로 보호한다. 이미지 정리 전에는 현재 배포 중인 digest와 삭제 대상이 아닌지 확인해야 한다.
 ---
@@ -430,6 +328,6 @@ ECR 접근 권한은 CI에 장기 AWS Access Key를 저장하기보다 단기 �
 4. 장애 발생 시 사람이 이미지의 생성 커밋과 이전 정상 버전을 즉시 확인할 수 있어야 한다.
 5. 1인이 운영하더라도 별도의 이미지 관리 서버나 수동 배포 스크립트가 필요하지 않아야 한다.
 따라서 모여타 V1에서는 **ECR Private Repository + 커밋 SHA 기반 Immutable 이미지 + Semantic Version 릴리즈 태그 + 자동 Lifecycle Policy** 조합을 사용한다.
-<empty-block/>
+
 ## CI 다이어 그램
-![](https://prod-files-secure.s3.us-west-2.amazonaws.com/227fcb5d-94d8-43c7-9837-a6e78a0a4b17/a587765b-3e37-40c4-ba53-92397e991c52/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB4664STEZAQH%2F20260906%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260906T110042Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEFcaCXVzLXdlc3QtMiJHMEUCIBoU8ARDezWtHjJOw8CwKxtTwtw2vJdDgxem7AVdaP%2BeAiEAv4yNJTdNBNOfwYdE5x5wdnhWOLU8SooMZuaa%2Fzq69EQq%2FwMIIBAAGgw2Mzc0MjMxODM4MDUiDKeSfIsE3FKe8l1aLSrcA9IUd6TAAHeDv9QC4PKKaBINUcAavg0sQLxza5cx4pWxBiAS5f3dKMk466CGkQOOae%2FIFdyQSSKbXFKs66OrwIna7kXJ%2BYw9N8WqguOR%2BOGhHkWsKC2QkOcJTZ7zp0FXbMsRdbfa0S7MQZZOPZnY7TWyBNEabGnNwEJo8BJz2jDP5QpPhHaHNtyNt7Gk09yZNlaJ1ySiKtRBD1AGrc3cYAHfDzdA4aU%2FvsmvNvbzl%2BR%2B%2Bo3ExQ3aO877l%2FxJYJukatFMRbqgGTRbkvJhp1Wqecz5uRrTvdEU8i2EeNfowSUS4959YwwYFOQYX74CjRdJxv1px6Xhz1SXGfwWtCTvI3nKRHevQUxXvo6kZhzl4SZZkVU0VDizqRinATRIe2gqprWuX3p3Fm1dumP0bfFGROsk6ndgYUe4RWMLna1YbLtLaTsSQNcj8XvQJezZ%2F7mrP8dlql8X8KoMG3BQOnum5RSDkHPRG0F8mMQ4r03G8t1G%2Fp5kM9AmHO4%2FqTO4dbjAGVLGbsT1PR2i86gBynBbLV5hRWQoCrPbajkxvW9EegOYMNTa4s1tCy2p0Hi9eUEXH9PtKNMDvesS8mZdz2l%2BMQKvI5L2Zjb21RBiGgyDhXhEOCpJnW7EysLwOZCWMKCh9NQGOqUBG1r2ytzEkux7i4CPKWQts55573jtDKew%2FVMCIwWgqo%2BTCT4lG9P%2FkF9Jts78dMX8hEP2cxrDFALG1sAxE7D1M9c1ZtQ44OwNX0As9Sdka4XPH2fVZp28DAN%2F1Mckcq1Vq3A00gW%2BpZQDljb7zJJ67AS7mvq3luLiE34AiTLyEaNrAdk%2BDpvxU9dplCjBf4hly4cInkjulfvmROSHaAH2vH4MDxNj&X-Amz-Signature=eefeb18e0c14037ba4a6a7bff5e1e928354f98081aeb324e5dcc5c855f78c25c&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject)
+![](https://prod-files-secure.s3.us-west-2.amazonaws.com/227fcb5d-94d8-43c7-9837-a6e78a0a4b17/a587765b-3e37-40c4-ba53-92397e991c52/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466UINVBBST%2F20260906%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260906T111148Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEFcaCXVzLXdlc3QtMiJGMEQCIB%2B65sGR5wBKwshgW3OBK2FlwPv7sW5Q4YPOZhweyUvcAiB1pzFyNROoNOhXEBCtwwInH6S2u8Mkq3eLl3wEZOaopir%2FAwggEAAaDDYzNzQyMzE4MzgwNSIMgi6v5nApXtLYhIPsKtwD97aXVkrEvy%2FlbHKcAqiYLqk0UoHm6yMoEAWtvfWH5FPD%2BdGEOZErJ1uuMBEPH9FF9a1er6E%2FQj0MhLTXStBv%2F0I4ib%2B8q3YZonoepWQJyd29Wsb6Iub%2FP%2BZROX8eRDrX5B9VsGNI4bu1Shu30xm1tjepQCUZQsHdw83%2FgorLqhWQtHPKDGndCe8LOgbthced3IQDeRKSymYFYYBP8bEndbfTJivQMuHKNgPCsaKNO45IPjCqJOje%2FFO%2BP4MgGkMls10Xt08yTJQ%2BIKbo9KDrlp4673zY6pmG3dqIDJBRXOSm8Nk8sqMpVXM2J%2FCUNwNAc4%2B5jaQyvIyDo0I97KRt9ER6fD65YmgK0%2BGmA8C0PtdhumffHU6WvgFHpWI2d3OL9qSmcuJpPhA%2Bp2pfGccgWQQBFmbdPAfG6raylTgVAJuYfwXXCgdD18A4eu2tQPAGjly%2BjV0F%2FP%2B5MYnZAkGB2tIDV%2BOvV6QyrcHWyA23cYEsUWzW%2F4cS8lNqCMxxcTz0oeUd5PtdXaEsQyUVG6ho4iMnVZI1y8GDeFTIXnoONKbGpzAFvzEfnW5fcJeVVcaNGRSxmqxJ8ULVZ2iwfiidZIaiPHC2qUWmU8YJCI7YGF0z%2F6AEeJEkt%2FR5Uakw3aH01AY6pgHSRqptNywM6sPYDrpaKvBz9ZVrQ92j0WYI53JKFqRVsXCJHXKY9hrUBwcUX4TkinnBlwJje1XHPi7w3OhbauxRhQ9IBR8rroD9GswjVtJd2hkO%2BOzNYEY3wH47qSTUzLhleREbhwPuPCKbLKqTSBryORTqgLIOFvj5M0uIUyWo7c2WxzP26XwFeUb1VX8ZT24rEemyPSGoPIphBaYj5PP1eQgwkzIa&X-Amz-Signature=ae864dc78169cade8e843aba16a30210c1501c796eb705d1d5a92d56c2609757&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject)
