@@ -264,7 +264,7 @@ ECR Lifecycle Policy를 사용해 자동으로 오래된 이미지를 정리한�
 | `rc-*` | 최근 10개 또는 30일 | QA 재검증 |
 | `prod-*` | 최근 10개 이상 | 운영 롤백 |
 | 현재 운영 중인 이미지 | 삭제 금지 | 장애 대응 보장 |
-위 보존 수치는 부하 테스트 전의 초기 권장값이며, 실제 이미지 생성 빈도와 롤백 요구에 따라 조정한다.
+
 Prod 이미지와 현재 Dev에서 사용 중인 이미지는 Lifecycle Policy로 삭제되지 않도록 별도로 보호한다. 이미지 정리 전에는 현재 배포 중인 digest와 삭제 대상이 아닌지 확인해야 한다.
 ---
 ## CI 단계
@@ -317,6 +317,7 @@ org.opencontainers.image.created
 - Dev 또는 Prod 배포 대상에 digest 지정
 - 배포 후 smoke test
 ```
+
 ECR 접근 권한은 CI에 장기 AWS Access Key를 저장하기보다 단기 권한을 사용하는 방식으로 관리한다. Repository 정책과 IAM을 통해 서비스별 Push·Pull 권한을 분리한다. 
 ---
 ---
