@@ -20,6 +20,7 @@ V1에서는 Dev와 Prod의 목적, 데이터, 사용자 영향, 배포 빈도, �
 | Dev CD | Dev EC2 | 기능 통합·다중 사용자 테스트 | 수시 |
 | Prod CD | Prod EC2 | 실제 사용자 서비스 반영 | 계획 배포 |
 | Rollback | Dev 또는 Prod | 장애 복구 | 필요 시 |
+
 따라서 배포 대상 환경별로 트리거, 권한, 승인, 동시 실행 제어, 실패 처리 정책을 분리하기 위해 Dev CD Pipeline과 Prod CD Pipeline을 별도로 구성한다. 단, 환경별로 이미지를 다시 빌드하지 않고 CI에서 생성한 동일한 Release Artifact를 Dev에서 검증한 뒤 Prod로 승격한다. 공통 빌드·테스트 로직은 재사용하여 Pipeline 분리로 인한 중복과 설정 불일치를 방지한다.
 ```plain text
 공통 CI
