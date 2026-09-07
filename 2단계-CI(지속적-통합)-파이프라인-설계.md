@@ -26,7 +26,7 @@
 > - `fix/*`: Dev, QA, 테스트 과정에서 발견한 오류 수정
 > - `hotfix/*`: 이미 Prod에 반영된 장애를 긴급 수정
 > hotfix는 main에서 생성한다. 
-브랜치에 대한 직접 push는 제한하고, 가능한 한 PR에서 배포가 끝나기 전에는 다음 배포를 실행하지 않고 대기를 통해 충돌을 방지하고 Dev 배포 충돌을 방지한다. 각 작업 브랜치는 dev를 대상으로 PR을 생성한다. 
+브랜치에 대한 직접 push는 제한하고, 가능한 한 PR과 자동화된 merge queue를 통해 변경을 반영한다. 각 작업 브랜치는 dev를 대상으로 PR을 생성한다. 
 ```plain text
 1. dev에서 작업 브랜치 생성
 2. 작업 브랜치에 push
@@ -34,10 +34,11 @@
 4. 작업 레포의 기본 CI 실행
 5. API·DB·AI 계약 변경 시 추가 통합 테스트
 6. CI와 리뷰 통과
-7. branch protection, PR CI, 배포 concurrency 를 적용해 Dev 배포 충돌 방지
+7. dev merge queue에서 누적 상태 검증 - conflict 방지
 8. dev 자동 병합
 9. dev 환경 자동 배포
 ```
+위 단계에서 고려한 지점은 **작업 브랜치의 CI가 성공했다고 바로 ****`dev`****에 병합하지 않도록 merge queue에서 실제 누적 변경 상태를 검증한 후 병합한다. **
 V1애서는 개발과 피드백 속도가 중요하기 때문에 브랜치 기반으로 운영하는 것이 중요하다.
 
 ### CI와 배포 범위
@@ -135,7 +136,7 @@ CI 실패 시 자동으로 실패를 무시하거나 `dev`에 병합하지 않�
 | 코드·단위 테스트 실패 | PR 병합 차단, 담당자가 수정 |
 | 빌드 실패 | PR 병합 및 Dev 배포 차단 |
 | API 계약 테스트 실패 | 제공 팀과 소비 팀이 공동 확인 |
-| 통합 테스트 실패 | 문제 조합 기록 |
+| 통합 테스트 실패 | 해당 merge queue 중단, 문제 조합 기록 |
 | 외부 API 일시 장애 | 제한된 횟수로 재시도 후 인프라 장애로 분류 |
 | Dev 배포 후 smoke test 실패 | 다음 병합 중단, 이전 이미지로 Dev 롤백 |
 | Main 릴리즈 테스트 실패 | QA 승인 및 Prod 배포 차단 |
@@ -228,7 +229,7 @@ ai: sha256:...
 ---
 ## 이미지 생성 및 배포 흐름
 ### Dev 이미지
-`dev` 통합 CI가 성공하면 이미지를 ECR에 업로드한다.
+`dev` merge queue와 통합 CI가 성공하면 이미지를 ECR에 업로드한다.
 ```plain text
 dev 병합
 → 이미지 빌드
@@ -328,5 +329,5 @@ ECR 접근 권한은 CI에 장기 AWS Access Key를 저장하기보다 단기 �
 5. 1인이 운영하더라도 별도의 이미지 관리 서버나 수동 배포 스크립트가 필요하지 않아야 한다.
 따라서 모여타 V1에서는 **ECR Private Repository + 커밋 SHA 기반 Immutable 이미지 + Semantic Version 릴리즈 태그 + 자동 Lifecycle Policy** 조합을 사용한다.
 
-## CI 다이어 그램
-![](https://prod-files-secure.s3.us-west-2.amazonaws.com/227fcb5d-94d8-43c7-9837-a6e78a0a4b17/a587765b-3e37-40c4-ba53-92397e991c52/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB4666CJ556LQ%2F20260906%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260906T120342Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEFwaCXVzLXdlc3QtMiJHMEUCIG0peh%2Ffg2uzwy9y4Ju%2FeIPSsPbCB%2FRENEbp1busjrEIAiEA2MLxGRyzUxPK41%2FHBMbhAg31wk92OQV49%2FKfgvotIcQq%2FwMIJRAAGgw2Mzc0MjMxODM4MDUiDLi1cQQScISHzc0UeCrcA2UV3QzH0Jeg52q1n8%2FGCkcgSPzrpcOV9JE78QdlCn4MOVM%2BM2E7pvyHbTmyBN6Bsvv12TXc412SfzsnorkB3C4P3J38fwb%2FNRavUUabUxxYDXmNynI0n2aTbvsQSZUSq6z5L7IuvhFh8TiTaFrC65iYrcwKmzA4eASghKKIFyD7udWU7oQrt5kmH4yvfwYVPzODBRQZTIkcGs%2BEQnaoJY17nTWxWG0Mqa4OhwlJ47CGwYI67WDN4RVIaZ2itHcR29MrcTbM2S%2BMLwtYp8IEd7r9X%2BvElll3VdigL9E4RH8Ls%2BT4PQW%2FNWBBEcFSVP2qrbIC3Zy4R%2Fi6snT9CThW808wkbpsM5HI069o34Kh84kMe4F25aqYz5Espjb2aiZZunxJKcvVQ3Qy1skdFBz9%2FOvVnHCOFDzDpALey1%2BQWOGv6uq3mbYFUBkDbX4xumHe671OEG3im8RErfhjlNKHv02TZYx1%2FcTQWStpClxo645lXoeWaA%2B4VbRnRE9aWMfvNtgfdzUNch6yP15XO3NbGvI8ybsf6orr1AIP5sjvutCtqcda1BkTOHkXURjuOpvQxaTwPd8%2FBBS5eqRqWJn9zKLrrKNv6K0igamg9oE4RSTH24srkykKN7CJZUgoMM2s9dQGOqUBv8MqHaz8fNa2gNqtwPCHwrFd1FIP2gwhR0Tr7nVK3PoHs3f77nkh6HcUW39LXqbgoGxvLv3YXl6w5b5J3Qj8JP8wCT9wo0emHP5LGwg54SQyKmzvopqKO39q9QlKW255R9aFlLrx7S2Dzg9oRvcRBFTbxmSx7XHuT6v8KjSFQ2%2Fync9hnKjyXf8EYw4bT4rtSlJdMOJcSJVMZztyjQ3aW184%2F4a9&X-Amz-Signature=388f077eb5916ba421890382d04bf44654e9c12728a0fbe74363d80657d3db58&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject)
+## CI 파이프라인 다이어그램
+![](https://prod-files-secure.s3.us-west-2.amazonaws.com/227fcb5d-94d8-43c7-9837-a6e78a0a4b17/a587765b-3e37-40c4-ba53-92397e991c52/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB4665YKRKXMD%2F20260907%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260907T025203Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEGsaCXVzLXdlc3QtMiJGMEQCIDdzL3ljAYjXbnM80E8MpbVuwN6Jdpf3ESiY%2F9ZoepZiAiB%2FJ0xUs3e8DQ51D%2B72cBdos2kSV7rY9VnrnKp1SMLhhir%2FAwgzEAAaDDYzNzQyMzE4MzgwNSIM9FFDFlv6NHvdQlsIKtwDBz7TTWnMl%2BRCTFhyHg5EjbWcASA16%2FxtstkOxlcvLWjV%2FnTXybkTeYWX57A%2BpG6wk6qExIjJCnXfc7lktqh7J9oDdJqXzEefbCpQpNpcPRl6rqMPrsrV0IG9ZybBgtrZQ3e%2F1WDTYJrvL1W8ajJDeA39iyEZfdqSYMde%2BkjTRPFP1SHwXgoPnhoietX1EqAmeWA2%2BrVaVAIESg%2Bi4X5ci11mUWI%2B5C30Pb283iBXPm%2FKZo34rYf7O0RqBe4eRr3%2FCvbQvT4nNScZh3mWQEwyfDTeRBbr5nk1rUxX9DSg4XAbruYhmWeH%2BcabfdCvgxLAlGAbqRZxlwU1HPlDyIirknRG4PxBQqTBhkgCeTsCfVv6bWMhPdAm7N2VNYsaoQrT5fyymo0yFD6lh1fa8zIwnQW5MIQ8PC7KjG02JonIH2cdZZWtGRg11x9zrFr1FbWBllNKyRwwgEwD4fAPulrWXtact0ifizfJJnzjE%2FE89CyilESwsLrNYSPbpJ7gMmN%2BJxe86e%2F5jH43sKcNOBMtLsHzldvw0nHuTavBKRtrUu5uMYGbI5Yv4OeBwOa7qJZPJvmGSJ9GQ%2B1WwnqpjVmizar%2BmnjVi3mbQPA%2FxGFY7CvwZ5cen8gXs3%2Bg46Qw8b741AY6pgGXCFt8H9gcDbB3sm2X%2F1cuot96eb2BOFqFC9q7td3CGDIq0DpVKoHsYbEHtf71yLbfM04Cm8cDRzvopUSadaBZQDk%2BzD1WH34AUKR7Jws2mOgLNLVAX%2FQ0oRuvS2uba2YX0A%2FONtB9yIfExVL3Nitv8GEwRPImlRpN7OR%2FEFKMffjM4LX32tkpmgKdcVWZxhfXRkUd0M8IeG6xpvnq4A71D0hsYsoJ&X-Amz-Signature=7e80da91b5a4657bd819f4cd2a2ce7a9797dad0a20a2badd7ce3b83fc0abb829&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject)

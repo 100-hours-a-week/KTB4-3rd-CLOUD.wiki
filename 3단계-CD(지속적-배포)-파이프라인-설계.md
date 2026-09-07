@@ -27,8 +27,6 @@ CD의 성공 기준을 아래 세가지로 정의한다.
 | Prod 전달 | 승인된 Dev 릴리즈의 `release_id` 또는 `v*` 태그 | 동일 Digest 확인, Production 승인 대기, 배포 준비 | Prod에는 변경 없음 |
 | Prod 배포 | Production 환경 승인 | Compose 배포, health/readiness, smoke test, 관찰 | 자동 rollback 조건 또는 담당자 판단 |
 | 긴급 rollback | `workflow_dispatch`로 이전 `release_id` 선택 | 이전 Digest 배포 및 검증 | rollback 자체가 실패하면 장애 대응 절차로 전환 |
-
-
 Prod의 `push to main`을 사용해야 한다면, 해당 이벤트에서 바로 무인 배포하지 않고 “릴리즈 후보 생성 → Production 승인 → 배포” 단계로 나눈다. 단순히 `main`에 push되었다는 이유만으로 운영 변경이 실행되면 검증된 Dev artifact를 정확히 승격하기 어렵다.
 
 ## Artifact와 이미지 승격
@@ -103,7 +101,8 @@ V1의 목표는 무중단이 아니라 배포 중단 시간을 예측 가능하�
 7. Compose로 새 컨테이너를 기동하고 readiness를 기다린다.
 8. 외부 endpoint와 핵심 read-only smoke test를 실행한다.
 9. 성공하면 release를 Dev의 현재 버전으로 기록한다. 실패하면 직전 Dev Digest로 rollback한다.
-### 6.2 Prod 지속적 전달
+
+### Prod 지속적 전달
 1. Dev에서 검증된 `release_id`를 선택하거나 해당 릴리즈의 `v*` 태그를 생성한다.
 2. CD가 manifest의 Digest가 Dev에 실제 배포·검증된 것인지 확인한다.
 3. Production environment approval에서 담당자가 변경 내용, smoke 결과, migration 여부, rollback 대상을 확인한다.
@@ -112,3 +111,21 @@ V1의 목표는 무중단이 아니라 배포 중단 시간을 예측 가능하�
 6. 이미지 pull, 설정 검증, migration, Compose 기동, readiness, smoke test 순으로 실행한다.
 7. 배포 직후 오류율·p95 latency·재시작·DB 연결 수·WebSocket 재접속을 관찰한다.
 8. 기준을 벗어나면 자동 또는 수동 rollback하고, 데이터 정합성 문제는 별도 장애 절차로 전환한다.
+
+
+## CD 파이프라인 다이어그램
+![](https://prod-files-secure.s3.us-west-2.amazonaws.com/227fcb5d-94d8-43c7-9837-a6e78a0a4b17/5868061c-d7a5-4424-b1b0-9cfa2f373fda/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466RDAL5ZJH%2F20260907%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260907T025202Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEGsaCXVzLXdlc3QtMiJHMEUCIAldQhwvJCHWZCDvOnnbrnBcOaz8wKYDYAZR%2Fkojp68TAiEAxNQv7Q2T78X%2BNh6snl8QL5SlephpAjWCXNEDtdNbobwq%2FwMIMxAAGgw2Mzc0MjMxODM4MDUiDAzS3jjfc6U5dFp9NCrcA5njAo3CO46%2FDKR1gi3DyPyZCg6BdRLM5yg%2B2x0iSMAXkkjr%2BVL87XtaBlU7y%2FgQjHkH4x%2FbBRLtZ1bQtTaoSr7p4mlX41AzyJ8FSiZcKkh6x0rzw6vLv60%2FRsPJyxM3QztPR2zOyyUTKrpppsk9p899wFbxJTivfGMqSvcdNJgm%2BTIpfPv54d3N5tb9CJzwM4FHv6x9q6XCwfwRCmaX5hZ8l8aXKhvzQbqJj6pawi1tvC3z1C6a%2F9q0ALtfKHbATHVLB%2B%2FUAGesDEDUDsljn0IUKKst76UIhpkhxhK%2FF53AUiyrsqf0%2FXWAloFPJaPkcFfDimv1TszH5PHaiqZvIFPQTn7uvcJFVHqFRPKNodQlp10uVX02o8m1%2BIbsTWKn6bCBRnCA4nf%2Fa0Ko3WkXyI1YWHKT7L3L7YFI%2BXDE1aRxV3EF%2FI6XYzYoqPQhSmDPI6V%2FKNq6eql%2FZJdyIPiyarnLEkAvQaHsiFuWssW00IiLGGp748oq53Pjc6drCRlcHZ9yWY3pndDvh62KjbXqi5ueGdo%2B0ajHKyCOVOEGktxDsmi6DCKV8W3xYIBpsGPoSeiU4MiE43%2FAykP0GLGQsvpMsEVpTSQ2c3qhe3PscNZ50NhwlpRMbY2tvbB6MIPA%2BNQGOqUBaUQKrEvKsEt1WRAIowkVqYnfx2PlxjJMO%2BE6M%2B6N%2BbHRzH%2FHOUQ1u3wgnqkosdvGhAdIoWa3i78NpgvJOcEhhxds8b9NaV9OoiYJ5zhnF5S5%2FwfZsYw%2FzV0J%2Fe6BrP9ciTJ9eWKixYd2S8mbhoJIivRE8eZGGMskfSNqazS77O8Aqirhy3GWW0Vi7FHIqY82M%2BA%2FYwhnX1Wm2Yq%2Fvqz%2BjrVD2rdP&X-Amz-Signature=5a01065f90d8e04f4dc5665297775b4eb78e4287d937acbcac6dccbeaccc89ee&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject)
+
+
+## V1 배포 구조의 한계
+- **단일 EC2 의존성**: EC2, Docker, Nginx, 애플리케이션, MySQL이 같은 호스트에 있어 EC2 장애 발생 시 전체 서비스가 중단된다.
+- **Recreate 배포의 다운타임**: 기존 컨테이너를 내리고 새 컨테이너를 기동하므로 배포 중 짧은 서비스 중단과 WebSocket 재연결이 발생할 수 있다.
+- **무중단 배포**: Blue-Green이나 다중 인스턴스 구조가 아니므로 Prod에서도 무중단 배포를 보장할 수 없다.
+- **Rollback 중 추가 중단 가능성**: 배포 실패 시 이전 Image Digest로 다시 Recreate해야 하므로 rollback 과정에서도 서비스 중단이 발생한다.
+- **DB 장애와 migration 위험**: MySQL이 동일 EC2의 EBS에 있어 DB 장애가 애플리케이션 전체 기능에 영향을 주며, DB migration은 애플리케이션 rollback만으로 되돌릴 수 없다.
+- **수평 확장 한계**: 단일 backend·frontend 컨테이너 기반이므로 트래픽 증가나 동시 채팅 연결 증가에 즉시 대응하기 어렵다.
+- **배포 동시성 관리 필요**: Dev에 여러 변경이 연속으로 반영되면 배포가 겹치거나 이전 버전이 최신 버전을 덮어쓸 수 있으므로 배포 lock이 필요하다.
+- **환경 격리 필요**: Dev와 Prod가 EC2, DB, Secret을 공유할 경우 Dev 배포가 Prod 장애로 이어질 수 있으므로 환경별 분리가 필요하다.
+- **운영 장애 대응의 수동성**: EC2, EBS, MySQL 장애에 대한 자동 대체 경로가 없어 백업 복구와 수동 조치에 의존한다.
+### V1에서 수용하는 범위
+V1은 운영 비용과 구성 복잡도를 낮추기 위해 단일 EC2와 Docker Compose 기반의 계획 배포를 사용한다. 따라서 무중단 배포, 자동 호스트 장애 복구, 수평 확장은 보장하지 않는다. 대신 immutable Image Digest, 배포 lock, readiness·smoke test, 이전 버전 rollback, MySQL 백업·복구 절차를 통해 배포 실패와 장애 영향을 제한한다.
