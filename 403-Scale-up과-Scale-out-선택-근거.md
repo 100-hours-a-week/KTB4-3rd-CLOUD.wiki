@@ -10,7 +10,7 @@ V2에서는 채팅방 진입과 팟 비교가 증가하고, 행사 종료 직후
 → 연결 실패와 재접속 증가
 → Spring Boot와 MySQL 부하 재증가
 ```
-![](https://prod-files-secure.s3.us-west-2.amazonaws.com/227fcb5d-94d8-43c7-9837-a6e78a0a4b17/a4a5e484-7982-4197-b781-5909ef97a51b/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466UX6XRUSG%2F20260910%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260910T071302Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjELf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDVKeQXKapclpnjZfJawx7C6bm8slJMW19Y%2BzlU24gTzgIgVXFRRsgjIV4nVpeFn43ZnzzRMu3dZBadXMvTkIH%2BmesqiAQIgP%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDMoQ9OZADNjuIWBdryrcAwhDO2DvkJPqaeFzttD%2BTYSMzVd3RdDbhMQq9qubmVSKsgw7JFcdudCP3fTL29VX3gSKSyH%2BcyHwDg53HxVjzv1uTrqhxjtvee224e3xur1PhunSP5dPx%2BMAsuVWiL2IPZxlULAMsbEkcfKwwr%2FNsWXQYltX9k5j4BQJm1Tdt807arxHZD1kMWTxNKg9v2jme8AjxYJV8oiPCpgiA238nJl3p8S9Mk7dhw0aiOqXJ5VUaonLjGaQR0%2BE%2FjDa6WJU1sBLIEtE9HYB08GLZT%2Bva9mNZYIy3e4a57TziEeYsZr3%2FHXdljhKpLggrls7TKcIfu5hMFYyNPYQQL9u70R7SnnPSQMKonhB5zIWI48bEMOr4B2yKE%2FLtqWS0hljbs%2BT%2BmvXB%2BzV6LIrpT8Xd%2BAjkxVfrNu%2BUmb8euibTy4T4POBAG0mv1zxj0v7ghVY8mfSQ1yGxVg4UB4C6jFEHukzCXtX%2FwcqrAjrVo56LVCsssyEA1pbjSdeBG5AirMNdEqq2Hv%2F%2F5RZoZB14YZK9pf2L82hiT5suwLalHoq6hGRIYSSVzeDceRdB%2BVonQcR0CAb%2FBn2xbaxeEqXWUkeHRZfzC%2FkqmNFScb1LT%2BW6ZLsFaduP3HPk34bsFvKI5GNMO2sidUGOqUBELAYx3tF01kJoWsPl8x304LUmA6m8m%2FakeCL7150v1FsfxtD82ZM5RZPG43d12L96fDEPHAD25i67IAloCm%2Fop3gYsNGqd5GGzC%2BPj7ACXS6VYfIIZJwCP7kQMRKUM92WZwiYWSKMFdmRk3inr4S0eBzIzUqSwh9QtnH%2FI%2BNA%2FT8H%2FAY4n0oRI6Jm7SFjsbWSl36aPj7R%2F%2BTiNllEL5E4fxSyAyB&X-Amz-Signature=6c2e01af5cc7cddbdda8f7ef38a9a64101135c40521ef8c91a6693ff4c33dce9&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject)
+![](https://prod-files-secure.s3.us-west-2.amazonaws.com/227fcb5d-94d8-43c7-9837-a6e78a0a4b17/a4a5e484-7982-4197-b781-5909ef97a51b/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB4664NHFJLGT%2F20260910%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260910T072121Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjELf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJIMEYCIQCg9WxnALZfhkU66k8wAcuGs2fen8CzfEWbvDwSxvoIpwIhAKi7EBHOhIfdE%2F53icclAxcug6kyhkic%2Bnb0nOYCIyVDKogECID%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEQABoMNjM3NDIzMTgzODA1Igyel6Bwe8HXNTNvtL0q3AN8KXvR9WQGcL%2F2hh7%2FROMz95hXdFKeZ137nzeYo2M6J3vJRlBzu5aWpHa3t%2FxtWr0oRN%2FOxkRNLynRGSTN9q769JhqB2sZm0FfsWxs6y8IxLOqkBkmzfReYyq9zMG%2FhvpYJQxa5UAzfU4%2FYJYQ6CF7P5Y3B1poddFPNRWrswhART3EXgJFYilQu0OyWsBvYOq41eAKB3qWVATo5Wc1ILFlVGKJezxn4Rc8lz3puv%2FEzH7cAyGCMSK8d%2FInL1mOUBEFZlQxw93CEd41Q4T6Jx8oY2KrFI9dzhisNS9mbvTLRAS7FNZZbYAtm8X6LIpYSBx73hHdW5HCQ8xjyTNSG5VqglB2cfcif3nweSHRpMsD0SubXjQPbytqY2lK3Qv7kacPhDTG20GDWLdwv%2FycuCFiE9%2BtI1B7mPj6mRXp0USCKnEZu9BmLCkRabFN0q4cpWCmD1HVo30LihY%2Bikt27vAkV5lARCsP4HF%2FESo3544iFBswIfjKRS3mypbnQhsGCq8yTnSQXIQsaq6DnsTIsby%2BsQ9arBpFrc9oIDZuXgDwjYDCm8BHU6zdmBFO6iDQDD2agUNqBhGnFb0ePbr43QgXZQwpmY6sofSd%2BrK89LI9QKzpmDkzEOf8CbykEjDRrYnVBjqkAadv3YjI%2BDVH1jFx9BvjcASw8LElLyt5GpsEASKjDejXB4D7XfD7skUqgTjNitWfiQqq%2Fo3A911Ub6419Bz6JG7%2FlUNn%2FVv8Ls2pGq8MX9IsAzYtk3FFOWmSOkVDyXTFt37y2NYIedXkTEO7%2F6j%2F31d%2BB2E%2BH9id37l1WRnPZI1tKU11pUDTmtUQ6iqAxKC%2Fcn4FIx4MtiD5scw%2Fe06CMcdHIIV2&X-Amz-Signature=2116b1ccb7a84bccdaf096ab633aa4a8435138af5a5362041e3721a126798c38&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject)
 
 ### 메모리
 WebSocket 연결 하나는 다음 리소스를 포함해 수십 KB 수준의 메모리를 사용한다. 
@@ -168,7 +168,8 @@ V2의 팟 참여 요청은 거점별 유동성이 독립적이기 때문에, 전
 ```
 
 > 매칭 쓰기 트래픽은 전체 RPS보다 동일 팟에 대한 동시 요청 수와 Lock 대기시간에 의해 먼저 한계에 도달한다.
-이 한계에 도달하면 다음과 같은 순서로 문제가 발생하고, 수평적 요청 증가 형태가 아니라 동일한 데이터에 대한 락 경합으로 전체 서비스에 영향을 준다. 
+
+이 한계에 도달하면 위의 순서대로 문제가 발생하고, 수평적 요청 증가 형태가 아니라 동일한 데이터에 대한 락 경합으로 전체 서비스에 영향을 준다. 
 
 ### Scale-up/Scale-out 으로 해결하지 않는다. 
 MySQL을 인스턴스 분리해 Scale-up하게 되면, DB CPU와 I/O 여유를 확보할 수 있다. 트랜잭션 처리시간을 줄일 수 있지만, 여전히 동일 Row에 대한 Lock의 직렬성은 사라지지 않는다. 인기팟 하나가 DB의 서비스 커넥션을 점유하면 connectionTimeout 이 발생하기 때문이다. 따라서 Scale-up은 락 경합에 대한 문제의 해결 방법이 아니다. 
@@ -184,6 +185,9 @@ API 서버 증가
 → DB Lock 경쟁 증가
 → 커넥션 사용량 증가
 ```
+
+
+### Queue 도입 (공부중)
 
 ## 3. 조회 트래픽 증가로 DB 부하
 V2에서는 서비스 지역과 팟 수가 증가하면서 사용자가 한 번의 이동을 위해 여러 목록과 상세 페이지를 비교하게 된다.
