@@ -57,13 +57,16 @@ DAU/MAU = 10,959 ÷ 350,000 = 3.131%
 서비스의 사용자 집단과 시장 규모가 다르기 때문에 사용자 수가 아닌 활동률을 도입하여 V2 기준의 115만명의 MAU에서 DAU를 3만 6천명으로 선정한다.
 ## **2. V2에서 성장하는 수치**
 V2 서비스로 성장에 따라 활성 사용자 수와 사용자의 행동의 변화가 발생한다.
-- 일일 DAU 사용자 수: 1500명 → 36000명 으로 24배 증가
-- 세션 체류 시간 증가 실시간 교통 상황에 대한 제보와 커뮤니티 글, 팟 모집글, 팟 채팅처럼 콘텐츠는 사용자 수와 비례적으로 증가한다. 따라서 사용자들이 체류하는 세션 시간이 증가하게 된다. 사용자 수와 더불어 세션 시간이 길어지면서 한 세션당 발생하는 RPS와 TPS의 증가 또한 함께 성장한다. 따라서 V1에서 지정한 세션 하나 당의 RPS가 3건인 것을 13건으로 증가를 가정한다.
+- 일일 DAU 사용자 수: 1500명 → 36000명 으로 **24배 증가**
+- 세션 시간 및 RPS 증가 
+	실시간 교통 상황에 대한 제보와 커뮤니티 글, 팟 모집글, 팟 채팅처럼 콘텐츠는 사용자 수와 비례적으로 증가한다. 
+	V2 서비스 확장으로 사용자의 행동이 단순히 원하는 팟이 없으면 나가 V1에서는 짧은 세션과 세션 1회에 발생하는 RPS를 3건으로 가정한 것에 비해 재검색과 비교를 하며 요청과 조회를 하는 등 행동이 다양화되면서 V2에서는 세션 시간과 세션당 RPS도 증가해 세션 1회 당 RPS는 13건으로 **약 3배가 증가**한다.
+	세션의 횟수도 2회로 증가한다.
 	```plain text
 
+목록·검색 4건 + 상세 4건 + 혼잡도 3건 + 쓰기 1건 + 인증·기타 1건 = 세션당 HTTP 13건
 	```
-
-목록·검색 4건 + 상세 4건 + 혼잡도 3건 + 쓰기 1건 + 인증·기타 1건 = 세션당 HTTP 13건 \`\`\`
+- 이
 ### **행사 burst RPS**
 행사 종료 상황에서는 DAU의 10%가 10분 내에 유입된다고 가정한다.
 - 이벤트 사용자: DAU의 10%
@@ -72,7 +75,6 @@ V2 서비스로 성장에 따라 활성 사용자 수와 사용자의 행동의 
 - WebSocket 유지 시간: 10분
 - 접속자당 메시지: 6건
 - HTTP와 메시지는 5분 동안 peak까지 상승한다고 가정
-
 ```plain text
 HTTP peak RPS
 = 2 × 이벤트 사용자 × 15 ÷ 600초
@@ -88,6 +90,7 @@ WebSocket 연결률
 | 3,600명 | 180.0 RPS | 1,800 | 6.00/s | 36.0/s |
 
 # **V1 인프라의 한계**
+![](https://prod-files-secure.s3.us-west-2.amazonaws.com/227fcb5d-94d8-43c7-9837-a6e78a0a4b17/29743e8e-58d6-49ca-b472-1386d940d951/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466S7ZDZC2N%2F20260921%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260921T001234Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjELb%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJIMEYCIQDIUjC8OmvXk0bhjxBPyRU7tsKIghcBErctO7xC%2BOt3VwIhALxtnT5pD0OauWF2Kebx506KPQhuJcF5G4z9ugtU59vaKv8DCH8QABoMNjM3NDIzMTgzODA1IgwiMp71Gw6HR8VjCCgq3AM52P%2FwIm1f7YX2z8APEyIV6r79JaPUZ7peWxC%2BiOj5EOPE0zs25bSkp2gXJgWSBtlj%2BNwvbAAmqu4iJrZs3B3JUAei%2BVy7sqdIHGjHhY32Pfs6HwtZuLaphbUqTPEgou4wPNoTgj708O2%2BaFM%2BKzeGRg7q8KQOPk70jFFhJFrpt%2BAUIWJ3fIhKmCY%2BQ4KnT8ErTz0St19%2FRxSdcEg3lhV3%2FVPZWY9irredUCfC3o3IjUidJG7mf8igMzgdDStkDylQhmXSzcMONJRvECisaounRTqTX%2BwuA8dM6mZajkhfqZu%2FeaaJJr5p49aEeTLfmXoAL7bmID9tHbEJr25WTojvqRvkEVVpLV8tXfQG2i%2Bn3cl7mjk%2BfrnX%2F9eTlGaZzpL1thNVsr72F5rdvzVyxY1TWz2DzzcptuMQvyMdH%2FzsET8PKQ92SlWinOCfwpJaklxhLOac7tnUga3IgPWJQbf1AicnTr4ir5IURoJxUcKUVLPSCv%2BIfMdKhK9Ny%2FhUbP8TEiv0%2BxALFK3HalhYObUN0LUP6d%2FSgQc04pL7T6agUVR0ZGyz5QHpwTorDj2UkLASPgv7TmGKc%2FwQkOEuiy4kSU49Gw9ikvre9pWHEPOEHq1mg0cNUX1%2Fm1XBiDDsqMHVBjqkAXGYHZli9xvfzh7dzXFuOUnYT0QQ1pZtMpEbwTqpBXv8be7%2BaEuBxFCXpaxC9tLV8fhoz9pFVBQ35cHuWmE4HfwdgPW2%2FpXqOquEJ3sz0rI%2B5VuiwXjZnU5F15Qmy3IOl4FvVn2xsyTaHw7Z2d9NShsFpxB2QLQimwzvA8R2LF2O0%2FagPyk4WgCBP3rhBnAVkpdIzTHTAdaREuXSE36LQ%2FIIIA8a&X-Amz-Signature=e653bfa1cd98d0cccaa952dc6a3e5690ff800837d00c8e8240189fd9c22e850b&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject)\
 기존 인프라 구성요소는 다음과 같다.
 - t3.medium 1대
 - Frontend·backend·MySQL·Nginx 4개 컨테이너
@@ -95,7 +98,6 @@ WebSocket 연결률
 - S3
 - ECR
 - VPC public subnet
-
 애플리케이션 서버가 동작하는 인스턴스는 t3.medium로 2 vCPU · 4 GiB 자원을 가진다. 하나의 EC2 인스턴스 안에 컨테이너 예산의 합계가 호스트 CPU를 100% 소진하도록 배분되어 있다.
 | 컨테이너 | CPU | 메모리 | 기본 설정값 |
 | --- | --- | --- | --- |
@@ -110,7 +112,6 @@ WebSocket 연결률
 - MySQL Buffer Pool이 증가하면 Spring과 Next.js가 사용할 수 있는 메모리가 감소한다.
 - MySQL 디스크 I/O가 증가하면 애플리케이션 로그와 Nginx 처리에도 영향을 줄 수 있다.
 - WebSocket 연결이 증가하면 Spring의 소켓과 세션 메모리가 늘어나지만 REST API와 같은 컨테이너 자원을 사용한다.
-
 반대로 특정 컴포넌트에 장애가 발생하면 단일 장애점이 된다.
 
 &nbsp;
@@ -205,7 +206,6 @@ MySQL CPU는 detail 274 RPS에서 0.105 cores로 배정량 0.5의 21%만 사용�
 - 따라서 **조회량을 근거로 한 scale-up(인스턴스 상향)이나 scale-out(다중 EC2)은 필요하지 않다.** 조회 때문에 인스턴스를 키우면 실제 병목(공유 자원)은 그대로 남는다.
 - 단, 이 결론은 **읽기 전용 경로에 한정**된다. 아래 3절에서 채팅 이력 저장이 같은 HikariCP 풀을 포화시키면 조회 p95가 13.6배 악화됐다. 조회 지연의 원인은 조회량이 아니라 **동시에 실행되는 쓰기**다.
 - 후속 과제: 혼잡도 조회는 조회 1건이 최신값 upsert와 이력 insert를 만드는 쓰기 부하이므로, 이 절의 읽기 측정으로 판정할 수 없다. 혼잡도 endpoint를 추가해 `K=1·5` 조건으로 3절과 동일한 control/treatment 측정이 필요하다.
-
 ## **2. WebSocket 연결 증가가 Spring 자원 점유**
 ### **① 서비스 동작**
 택시 팟 모집은 이전 글을 재활용하는 것이 아닌 매일 새롭게 모집하고 새로운 채팅이 발생한다. 따라서 기존의 유휴 연결이 아닌 **신규 연결이 증가**한다.
@@ -280,7 +280,6 @@ heap 기준 수용 가능 연결 수는 `(512 MB × 0.7 − 기저 heap 31.9 MB
 - 이 상한은 **scale-up으로 해결된다고 단정할 수 없다.** heap은 11,800개까지 여유가 있고 CPU는 2.2%만 사용했으므로, 상한의 원인이 메모리·CPU가 아니다. 후보는 Nginx 128 MB 안의 연결별 프록시 버퍼, Nginx 단일 worker의 연결 처리, 발생기·네트워크 측 소켓 한도다.
 - 따라서 이 항목의 다음 작업은 확장 결정이 아니라 **원인 규명**이다. 연결을 1,500 → 1,800까지 100개 단위로 올리며 Nginx 컨테이너 메모리·CPU와 listen queue overflow를 함께 관측하고, Nginx를 우회해 Spring에 직접 연결해 동일 상한이 재현되는지 확인한다.
 - 확보된 연결당 단가(28.2 KB, 1,000개당 0.0092 cores)는 WebSocket을 별도 프로세스로 분리할 때의 메모리·CPU 산정 근거로 사용한다.
-
 ## **3. 채팅 메시지 처리와 이력 저장**
 ### **① 서비스 동작**
 채팅방에서 탑승 위치와 시간을 조율하는 구간이다. 메시지는 전달 전에 이력으로 저장된다.
@@ -405,7 +404,6 @@ treatment : WS 2,100개를 지시해 유지한 상태에서 같은 조회 50 RPS
 - WebSocket 연결 자체는 CPU·heap 단가가 작지만(2절), **연결이 만드는 heap 증가가 GC를 통해 REST 응답 시간에 전이**된다.
 - 이 경합은 **인스턴스를 키우는 scale-up으로는 근본 해결되지 않는다.** 같은 JVM에 두는 한 연결 수가 늘 때마다 같은 전이가 반복되며, 한쪽 부하가 다른 쪽의 SLO를 결정하게 된다.
 - 따라서 **REST와 WebSocket의 프로세스 분리가 V2 설계의 1순위**다. 분리 후 이 절의 control/treatment를 동일 조건으로 재실행해 조회 p95 악화가 20% 미만인지 검증한다.
-
 ## **5. 인기 팟 좌석 경쟁**
 ### **① 서비스 동작**
 V2에서는 노선과 거점이 늘어나면서 사용자가 여러 팟을 비교한다.
@@ -478,7 +476,6 @@ RPS가 아니라 **동시 도착 수**를 제어한다.
 - **동시 20건이 분기점이다.** 풀 크기 10을 넘는 순간 대기가 발생하고 획득 p95가 934 ms로 타임아웃(1,000 ms) 직전까지 올라간다.
 - 동시 50건 이상에서는 획득 p95가 1,060 ms로 타임아웃에 붙어 실패율이 59.5% → 79.9%로 뛴다. 즉 실패의 주된 원인은 lock 자체가 아니라 **lock 대기가 커넥션을 붙잡아 발생한 풀 고갈**이다.
 - 정합성 위반(잔여 좌석 음수, 정원 초과, 중복 승인)은 관측되지 않았다.
-
 #### **다른 API로의 전파 (조회 50 RPS 병행)**
 | 구간 | 조회 p95 | 조회 p99 | 조회 실패율 |
 | --- | --- | --- | --- |
@@ -494,7 +491,6 @@ RPS가 아니라 **동시 도착 수**를 제어한다.
 	2. 쓰기 경로의 커넥션 풀을 조회와 분리해 승인 API가 풀 전체를 잠식하지 못하게 한다.
 	3. **풀 크기 증설은 후순위다.** 10 → 20은 임계를 동시 20 → 40으로 미룰 뿐이며, MySQL 동시 실행 수만 늘린다.
 - 이 한계는 인스턴스 자원과 무관하므로 **scale-up으로 해결되지 않는다.**
-
 ## **6. 단일 장애점(SPOF)**
 V2 트래픽의 성장을 t3.medium 1대에 4개의 컨테이너가 감당한다. 만일 Spring Boot 컨테이너가 오류나 OOM Kill 등 다양한 원인으로 중단이 된다면 곧 단일 장애점으로 이어져 서버 장애가 나타난다.\
 측정에서 확인된 관련 사실은 다음과 같다.
@@ -502,7 +498,6 @@ V2 트래픽의 성장을 t3.medium 1대에 4개의 컨테이너가 감당한다
 - 4절에서 WebSocket 연결이 heap을 123 MB → 277 MB로 올렸다. `Xmx512m`과 컨테이너 한도 768 MB 사이의 여유는 약 256 MB이며, 이 구간에서 Metaspace·스레드 스택·NIO direct buffer가 함께 증가한다.
 - 즉 **heap OOM보다 컨테이너 OOM Kill이 먼저 발생할 수 있는 구조**다. 이번 창에서 OOM Kill은 발생하지 않았으나 여유율이 15\~25%에 불과하다.
 - 컨테이너 quota 격리는 작동했다(4절: Spring 포화 시 Next.js·MySQL 영향 없음). 그러나 격리는 **다른 컨테이너를 보호할 뿐, Spring 자체의 중단을 막지 못한다.**
-
 단일 EC2·단일 MySQL 구조에서는 호스트 장애 중 무중단을 제공할 수 없다. 이 항목은 성능 측정으로 해결되지 않으며 **다중 EC2와 로드밸런서, 외부 DB(RDS)** 라는 구성 변경으로만 해소된다.
 # **V1 한계 지점과 scale-out · scale-up 결정**
 ## **컴포넌트별 한계와 확장 방향**
@@ -538,7 +533,6 @@ V2 트래픽의 성장을 t3.medium 1대에 4개의 컨테이너가 감당한다
 - **연결 상한 1,700개가 메모리·CPU로 설명되지 않는다.** 연결당 heap 28.2 KB 기준 수용량은 약 11,800개, CPU 사용률은 2.2%였다. 자원을 키우는 것이 상한을 올린다는 근거가 없다.
 - **공유 자원 경합은 크기 문제가 아니라 구조 문제다.** REST와 WebSocket이 같은 JVM에 있는 한 GC 전이는 반복되고, 풀 10개를 조회·채팅 저장·좌석 승인이 공유하는 한 한쪽의 포화가 다른 쪽의 실패가 된다.
 - 예외적으로 scale-up이 의미 있는 항목은 **Spring 컨테이너 메모리 여유(현재 78\~85% 사용)** 뿐이며, 이는 OOM Kill 위험 완화 목적이지 처리량 확대 목적이 아니다.
-
 ### **scale-out(컴포넌트 분리·다중화)이 해결하는 것**
 | 조치 | 해결하는 한계 | 근거 |
 | --- | --- | --- |
