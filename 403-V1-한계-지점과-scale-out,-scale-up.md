@@ -73,9 +73,6 @@ V2에서는 세션 시간과 세션당 RPS도 증가해 세션 1회 당 RPS는 1
 
 ## **V2에 추가되는 FastAPI·AI 기능**
 V2에서는 기존 V1 경로에 FastAPI 서버와 두 가지 AI 기능이 추가된다.
-
-&nbsp;
-
 ### **이미지 처리·판단**
 FastAPI 프로세스 내에 경량 이미지 처리·판단 모델을 상주시켜 추론을 진행한다.
 ```plain text
@@ -88,9 +85,6 @@ FastAPI 프로세스 내에 경량 이미지 처리·판단 모델을 상주시�
 → MySQL에 업무 결과 반영
 ```
 이 경로는 일반 API와 달리 **이미지 크기·모델 추론 시간·동시 추론 수·worker 수**가 자원 점유를 결정한다.
-
-&nbsp;
-
 ### **혼잡도 판단**
 혼잡도는 사용자 조회가 발생할 때마다 새로 계산하지 않는다. 게시글 생성을 이벤트로 처리하고, 20분 주기로 거점별 결과를 집계한다.
 ```plain text
@@ -126,7 +120,7 @@ FastAPI의 자원 예산과 장애 격리 방법이 결정되기 전까지 V1 �
 &nbsp;
 
 # **V1 인프라의 한계**
-![](https://prod-files-secure.s3.us-west-2.amazonaws.com/227fcb5d-94d8-43c7-9837-a6e78a0a4b17/29743e8e-58d6-49ca-b472-1386d940d951/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466VMDC5CBQ%2F20260922%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260922T053100Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjENL%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJIMEYCIQDVWznj7IkZnONyg9%2Fys7tEy%2FR6VXWdNQBGBhqoA8CD9gIhALp82Rf1pOwEP%2B9yR201bbmWxzL61Gnj1gp%2Bxz%2FY7uRDKogECJr%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEQABoMNjM3NDIzMTgzODA1IgzHXRcEPF6vnj33auoq3ANvRXHmPfXublEsui51lb0RFm7W3nrSo%2BXBsZq3fCQs2SQh9QEHgdJk7vkdtQUeNGphGtUNAgdSXDj91BgqGfNT9AJbqE247VJPz%2BPAx8C9K4l4kJInBGO7o7ZEHj3TRjrdcq4ZXv%2BKk8CSfTjN7n8qwKrecsMCWPWFEJ66Q4ZCSPpVC2pjOTRpz4Az6aCU%2FjpUSzbgXuqKVheGPoi9fczBvcqwyUmfBDL1AVZcooM8N2wlS7%2F8gRAtTgw5eXKmEhfaOkzRObuOeistycZQW2wUbQ5W7wPRXEu%2Bcul54p8A%2FrAglqDZDDwGoENQHyYUV0KOGn7olNHnzYTGRi%2F3G1XIKcJZsClMxk%2FOg0W6c7KHOi04cASRKxRo26lVh%2FwyUgrKpx%2FiQyFzlsN88KFWzFLldNbUNHZeYOm%2F5BftJVzwcvbbQq9PnGH02PjVKE0tcqkrh3axR%2FJ9jSVaquGw3wdXgsPA1zM1IUYFUIfQKpb3S5ZcVpO6tHfm%2B%2B7d%2BmX5qmhF0cKe1WXl8V1wYLjd5BfmYACVbbJS9gSjf3UXgh3VeLvBLSeycDN%2BpLLANCvw2PT2ix7cnQza9qRXeozazyF6d%2F0tiV65m6D11oqzXJWHmDDvD8uNvteAqlZoNTDOt8fVBjqkAd7QPKKCAb27Hnj5gs0egCJuLjnTqycWXzmjipdYdCRsJ5tGSzgPmjt9xwGU%2BwEV5TcH4KTprYqLiT4uJy1JohmaKLzTqVNuSz2MQojadHQ7ldUykzjR3ymX5mj1GctTiNKt4NeIqzrEdRC4ICSN4%2BPprs05Q6%2FpdnP93ctuaLPo9nt6ZfMyEIP41f%2FadVMJcY31fnzrv8ciKPP01NpgrJgAaqA0&X-Amz-Signature=57ec451112887a7f77ccacc108bdfea611f2dcc577cd09517c514a94784cc16a&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject)\
+![](https://prod-files-secure.s3.us-west-2.amazonaws.com/227fcb5d-94d8-43c7-9837-a6e78a0a4b17/29743e8e-58d6-49ca-b472-1386d940d951/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB4664UGNYWTP%2F20260922%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260922T060320Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjENL%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQCzkbMT%2FiurRQmeafQ821UpzsY%2FWgGLA7c8voMSy5nWLAIgdtYHC3rSeZW4nzZk31PLVVTW3D0FU37qyySEw%2BPAaW8qiAQIm%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDA7U1dNzPpOE5NUNfircA%2B4ksWJ55UGJYAVRMrAokZvst%2BPEQ8n7hhvpCUJs%2FKqKbfV4P5nCrux3DMuED9mUJMU5IqktnZ83lGA2INJYBAkx3X15oq6F62wjP1RzqTiNnu0MoDJdzLACDK4ogAGidWYP60MjYqIvbjEGu3YmQL4IPIh%2BIuFdmEqJYHDHGPDxrcCmjgkNs8sdeltnfvkS5kzedWz5WAbLBSeu1N9Pf6A46eWbJzecr3HgvOqX%2Bc%2FdqL%2FhK3jDjdpvHnAdGJ2Kz2ayZxHCJ7e4%2BF5zuk32gM21wpBfFWJ%2BD3NaCXcgcxuktAh4Z%2BAVURB05kb87giubdaPpdoba2mX8wS%2BdEdJQQoJCQEgqXzUNhORkv%2BfClD1Q%2BaFUZq6YSzjlOBKqEsZxasC%2F9HOZfWwVVU3krtu2xtWmCP%2BHf5s0UiNQ%2BVWp5PQ6p9On3qGHrc7swbnFP7d24VnzMQwByq%2F8lYW7BjyLxVIp%2FwQsWcN6MiKYjT%2B8LtoD2Z2QCyxyuxLeqtS5Xb0zT7%2FqErdtsit%2BVzTcu09nJXqi%2FCl1dqPuBaVtdmlXOueNaF8sxJZ0ViBUpCZR9ggHMxO%2FptijKORzwg8%2FBCYAjVWiHgp2F9JNCAds8jw90u4Y1Ct62CScWiH5NWJMJy2x9UGOqUBD%2B5DYNYrHM5nBrXh%2FuZTDColUtdSXUAg29DV5o5Z6zuVUepcQLBjAw1d0zqcqr4i7oo8N7kGKpxYf%2B4f4hwmkwLKKid1i5k1aAc%2Bw7H5rpAsdU0TiQyzioxvYGdI7W25ACSraXN%2BEw8%2Fe%2FhTF%2BtFNLCMIwzUv2f58y3IKVpvGVMd%2BVuDhSgjU8aXbhzJwnAwv9RbpH3U8Nrc2Bs28y95U9G9Bkpk&X-Amz-Signature=2c7f2c4149ac6f46a2661d679b68f25009c645addef85df4d6869903d484561c&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject)\
 기존 인프라 구성요소는 다음과 같다.
 - t3.medium 1대
 - Frontend·backend·MySQL·Nginx 4개 컨테이너
@@ -155,10 +149,20 @@ FastAPI의 자원 예산과 장애 격리 방법이 결정되기 전까지 V1 �
 &nbsp;
 
 ## **V1 인프라 한계 지점 측정**
-V2 트래픽 가정이 V1의 어느 자원을 먼저 포화시키는지 확인하기 위해 t3.medium 환경에서 부하테스트를 진행했다. V2 트래픽 가정이 V1의 어느 자원을 먼저 포화시키는지 확인하기 위해 부하테스트 시나리오를 구성해 측정하고 각 한계 지점을 측정한다.\
+### 부하테스트 목적
+V2 트래픽 가정이 V1의 어느 자원을 먼저 포화시키는지 확인하기 위해 t3.medium 환경에서 부하테스트를 진행했다.\
+V2 트래픽 가정이 V1의 어느 자원을 먼저 포화시키는지 확인하기 위해 부하테스트 시나리오를 구성해 측정하고 각 한계 지점을 측정한다. 
+
+&nbsp;
+
+### 측정 방법
 부하는 로컬 k6에서 공개 HTTPS·WSS 주소로 발생시켜 공개 DNS, TLS, Nginx를 포함한 실제 진입 경로를 측정한다.\
 관측은 Node Exporter·cAdvisor·Micrometer·mysqld-exporter를 5초 간격으로 Prometheus가 수집한다.\
-자원 순수 비용을 재는 시나리오(연결 단가, 메시지 비용, 조회 RPS)이기 때문에 **REST 배경 부하 없이** 실행한다. 간섭을 재는 시나리오는 `control(단독)`과 `treatment(동시 실행)`를 같은 조건으로 연속 비교한다.\
+자원 순수 비용을 재는 시나리오(연결 단가, 메시지 비용, 조회 RPS)이기 때문에 **REST 배경 부하 없이** 실행한다. 간섭을 재는 시나리오는 `control(단독)`과 `treatment(동시 실행)`를 같은 조건으로 연속 비교한다.
+
+&nbsp;
+
+### 지표 수집 방법
 측정창은 시나리오당 75\~150초, 반복 1회로, 지연·오류율은 k6 클라이언트 측정값을 사용한다. 자원 지표는 Prometheus 값을 사용한다.
 
 &nbsp;
@@ -166,8 +170,7 @@ V2 트래픽 가정이 V1의 어느 자원을 먼저 포화시키는지 확인�
 
 &nbsp;
 
-## **게시글 조회 지표 증가로 컨테이너 자원 점유**
-### **1) 서비스 동작**
+## **1. 게시글 조회 지표 증가로 컨테이너 자원 점유**
 사용자가 출퇴근 경로에서 이동 수단을 찾는 구간에 유저 플로우는 다음과 같이 동작하게 된다. 
 ```plain text
 앱 실행
@@ -176,7 +179,9 @@ V2 트래픽 가정이 V1의 어느 자원을 먼저 포화시키는지 확인�
 → 팟 상세 조회
 → 조건을 바꿔 목록 재조회
 ```
-### **2) 예상 트래픽 지표**
+
+&nbsp;
+
 출퇴근 시간(피크 시간대 4시간)에 일간 세션의 70%가 집중될 때, 예상 사용자 수가 2만 5천명으로 V1에 비해 피크 시간대 **동시 접속자 24배 성장**한다. 채팅까지 도달하는 사용자 수도 증가하기 때문에 신규 소켓 연결 수도 동일하게 증가한다.\
 현재 시퀀스의 한 세션을 HTTP 13건으로 정의하고, 피크 4시간에 일간 세션의 70%가 집중되었을 때, 순간 피크 계수 2.0을 적용한 RPS는 **45.5 RPS**가 나온다.
 ```plain text
@@ -191,7 +196,7 @@ V2 트래픽 가정이 V1의 어느 자원을 먼저 포화시키는지 확인�
 | 36,000 | 3.501/s | **45.51** |
 
 세션이 하루 2회·3회라면 RPS는 선형으로 약 91·137 RPS가 된다. 출퇴근 왕복 사용을 반영한 **2회 세션, 약 91 RPS**을 기준으로 둔다. 단순 조회 지표는 V1의 1.25 RPS에 비해 **73배 증가**한다.
-### **3) 부하 특성**
+### 게시글 재검색, 조회량 증가 부하 특성 
 정상 상태에서 지속되는 처리량 부하다. 동시성이나 데이터 크기가 아니라 **요청 1건의 비용 × 초당 건수**가 자원 점유를 결정한다.\
 아직 백엔드 서버가 없기 때문에 요청 1건의 비용은 고려하지 않고 초당 건수를 ramp up 하면서 어떤 인프라 자원을 점유하는지 측정한다. 
 | 항목 | 값 |
@@ -201,24 +206,53 @@ V2 트래픽 가정이 V1의 어느 자원을 먼저 포화시키는지 확인�
 | 지속시간 | 피크 4시간 지속 |
 | 데이터 크기 | 목록 20건 단위 응답, 단건 상세 |
 
-### **4) 점유하는 인프라 자원 예상**
+### 점유하는 인프라 자원
+조회 RPS를 단계적으로 올리며 어떤 자원이 먼저 한계에 도달하는지 측정한다. WS 연결은 0으로 고정해 이후 소켓 연결 유무에 따른 성능 차이를 비교할 기준점으로 삼는다.\
+이외에 조회에서 캐시된 값과 DB에서 읽어오는 값을 구분하기 위해 **DB를 사용하지 않는 경로**와 **DB를 사용하는 경로**를 같은 단계로 올려 Spring 자체와 DB 경로를 거친 케이스를 분리해서 부하테스트를 진행한다.
 ```plain text
 목록·상세 조회
-→ Nginx (0.25 vCPU · 128 MB) : TLS 종료, 프록시
-→ Spring Boot (0.75 vCPU · 768 MB · -Xmx512m) : Tomcat 스레드 200, 역직렬화·JSON 직렬화 CPU
+→ Nginx : TLS 종료, 프록시
+→ Spring Boot : Tomcat 스레드 200, 역직렬화·JSON 직렬화 CPU
 → HikariCP (최대 10) : DB 조회 구간에서만 커넥션 점유
-→ MySQL (0.5 vCPU · 768 MB, buffer pool 384 MB) : 인덱스 조회, buffer pool 히트
+→ MySQL : 인덱스 조회, buffer pool 히트
 ```
-캐시된 값과 DB에서 읽어오는 값을 구분하기 위해 **DB를 사용하지 않는 경로**와 **DB를 사용하는 경로**를 같은 단계로 올려 Spring 자체 비용과 DB 경로 비용을 분리한다.
-### **5) 측정 설계**
-조회 RPS를 단계적으로 올리며 어떤 자원이 먼저 한계에 도달하는지 측정한다. WS 연결은 0으로 고정해 이후 소켓 연결 유무에 따른 성능 차이를 비교할 기준점으로 삼는다.\
-각 단계는 warm-up 15초 + 측정 75초이며, 측정 전 `light` 30 RPS로 3분간 JVM을 예열해 JIT·클래스로딩 영향을 제거했다.
+
+&nbsp;
+
+
+&nbsp;
+
+## 장애 가설 및 부하테스트 측정
+위에서 점유하는 인프라 자원에서 조회 RPS 증가로 장애가 발생하는 과정을 다음과 같이 가정했다. 캐시된 값을 읽어오는 방법과 DB에서 읽어오는 방법 둘다 느려지면  Spring·Nginx 계층의 문제라고 가정하고, DB에서 읽어오는 방법만 느려지면 HikariCP·MySQL 계층의 문제라고 가정한다. 
+
+&nbsp;
+
+```plain text
+조회 RPS 증가
+→ Spring 직렬화 CPU 또는 MySQL 조회 시간 증가
+→ Tomcat busy·HikariCP active·DB CPU 중 하나가 먼저 포화
+→ 대기열과 커넥션 획득 시간 증가
+→ 목록·상세 p95·p99 상승 후 timeout·5xx
+```
+### ** **
+### **측정 목적과 관찰 지표**
+- 사용자 SLI: 실제 RPS, p50·p95·p99, HTTP 오류율, dropped iteration
+- Spring: process·container CPU, throttling, Tomcat busy·queue, heap·GC pause
+- DB 경로: HikariCP active·pending·acquire, MySQL CPU, rows examined, buffer-pool hit, disk await
+- 중단 조건: 오류율 1% 초과, p95 1초 초과, 목표 RPS 달성률 95% 미만
+
+### **측정 설계**
+조회 RPS를 단계적으로 올리며 어떤 자원이 먼저 한계에 도달하는지 측정한다. WS 연결은 0으로 고정해 이후 소켓 연결 유무에 따른 성능 차이를 비교할 기준점으로 삼는다.
 | 계열 | endpoint 성격 | 부하 단계 | RUN_ID |
 | --- | --- | --- | --- |
 | `light` | DB·외부 호출 없음 (Spring 자체 비용) | 50 → 150 → 300 → 500 → 700 RPS | `f-light-*` |
 | `detail` | DB 조회 포함 (풀·MySQL 비용) | 50 → 150 → 300 RPS | `f-detail-*` |
 
-### **⑥ 측정 결과**
+각 단계는 warm-up 15초 + 측정 75초이며, 측정 전 `light` 30 RPS로 3분간 JVM을 예열해 JIT·클래스로딩 영향을 제거했다.
+
+&nbsp;
+
+### **측정 결과**
 | 계열·목표 RPS | 실제 RPS | p95 | p99 | 오류율 | backend CPU | CPU throttling | MySQL CPU | 호스트 CPU |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | light 50 | 45.9 | 11.5 ms | 16.9 ms | 0% | 0.029 | 0 | 0.016 | 8.4% |
@@ -245,20 +279,22 @@ MySQL CPU는 detail 274 RPS에서 0.105 cores로 배정량 0.5의 21%만 사용�
 
 &nbsp;
 
-### **7) 부하테스트 결과에 대한 결론 : V1 인프라로 가능 **
+### **부하테스트 결과에 대한 결론 : scale-out 선택**
 부하테스트에 따르면 V2 서비스 확장에 따라 성장한 RPS 수는 **V1 인프라의 한계 지점이라 보기 어렵다.** 기준 91 RPS의 7배, 행사 peak 180 RPS의 3.6배까지 p95가 20 ms 이내이며 CPU throttling이 발생하지 않았다.
 
 &nbsp;
 
-따라서 **조회량의 성장을 근거로 Spring Boot 인스턴스의 scale-up(인스턴스 상향)는 필요하지 않다.** 조회량이 커졌기 때문에 처리하는 인스턴스의 스펙을 키워도 자원을 공유한다는 실제 병목은 그대로 남게 된다.\
-** 부하테스트 결과에 따르면 scale-out(다중 EC2)또한 필요하지 않다** 확장한다고 해도 
+따라서 **조회량의 성장만을 근거로 Spring Boot 인스턴스의 scale-up(인스턴스 상향)과 scale-out(다중 EC2)을 선택해야한다면 그렇지 않다. **하지만 지금 부하테스트의 목적은 순수 조회 RPS가 인스턴스 CPU의 부하를 주는가를 측정한다. 
+
+&nbsp;
+
+
+&nbsp;
+
 
 &nbsp;
 
 ### 8) 조회 지연을 시키는 원인
-
-&nbsp;
-
 - 단, 이 결론은 **읽기 전용 경로에 한정**된다. 아래 3절에서 채팅 이력 저장이 같은 HikariCP 풀을 포화시키면 조회 p95가 13.6배 악화됐다. 조회 지연의 원인은 조회량이 아니라 **동시에 실행되는 쓰기**다.
 
 ## **2. WebSocket 연결 증가가 Spring 자원 점유**
