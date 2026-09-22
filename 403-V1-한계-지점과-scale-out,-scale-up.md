@@ -33,7 +33,7 @@ V1에서 제공하는 다음 기능을 통해 직접 팟을 모으기 위해 겪
 | 인프라 | Nginx, Next.js, Spring Boot, MySQL, Docker Compose |
 
 # **V2 서비스 성장 가정**
-## **1. DAU 1500명에서 3만6천명으로 증가**
+## **DAU 1500명에서 3만6천명으로 증가**
 V2에서는 서비스 지역을 판교에서 수도권 주요 업무지구 6곳의 출퇴근 직장인을 대상으로 서비스 사용자가 확대된다. 주요 업무지구의 출퇴근 직장인구수는 약 115만명으로 산정해 전체 시장이 V1의 판교 직장인 시장에서 확대한다.
 - 판교
 - 강남
@@ -45,7 +45,6 @@ V2에서는 서비스 지역을 판교에서 수도권 주요 업무지구 6곳�
 ### **BlaBlaCar 서비스의 벤치마킹을 기반으로 V2 MAU·DAU 산정**
 BlaBlaCar는 **본래 자신의 여정에서 발생하는 비용을 절감해주는 장거리 카풀 매칭 플랫폼으로** 다음과 같은 이유로 모여타 서비스의 DAU/MAU 활동률과 세션 빈도를 정하는 벤치마킹 자료로 선정했다.
 - 출퇴근을 위해서 또는 이벤트·행사 장소에 가기 위한 이동 수단을 제안하는 서비스의 핵심 가치가 유사하다.
-- 카풀 매칭이라는 제공하는 서비스 기능이 유사하다.
 
 BlaBlaCar의 스페인 2025 공식 자료에 의하면 월평균 고유 활성 사용자가 30\~40만 정도 되며, 연간 카풀 승객은 400만명이다. 이러한 연간 승객수를 일간 활동 프록시로 산출하자면 다음과 같은 활동률을 도출할 수 있다.\
 출처 : [BlaBlaCar Spain 2025 activity report](https://newsroom.blablacar.es/noticias/blablacar-ha-registrado-una-actividad-record-en-2025-con-un-aumento-del-7-con-respecto-a-2024)
@@ -55,42 +54,79 @@ BlaBlaCar의 스페인 2025 공식 자료에 의하면 월평균 고유 활성 �
 DAU/MAU = 10,959 ÷ 350,000 = 3.131%
 ```
 서비스의 사용자 집단과 시장 규모가 다르기 때문에 사용자 수가 아닌 활동률을 도입하여 V2 기준의 115만명의 MAU에서 DAU를 3만 6천명으로 선정한다.
-## **2. V2에서 성장하는 수치**
+
+&nbsp;
+
+## **V2에서 성장하는 수치**
 V2 서비스로 성장에 따라 활성 사용자 수와 사용자의 행동의 변화가 발생한다.
 - 일일 DAU 사용자 수: 1500명 → 36000명 으로 **24배 증가**
 - 세션 시간 및 RPS 증가 
 
-실시간 교통 상황에 대한 제보와 커뮤니티 글, 팟 모집글, 팟 채팅처럼 콘텐츠는 사용자 수와 비례적으로 증가한다.\
-V2 서비스 확장으로 사용자의 행동이 단순히 원하는 팟이 없으면 나가 V1에서는 짧은 세션과 세션 1회에 발생하는 RPS를 3건으로 가정한 것에 비해 재검색과 비교를 하며 요청과 조회를 하는 등 행동이 다양화되면서 V2에서는 세션 시간과 세션당 RPS도 증가해 세션 1회 당 RPS는 13건으로 **약 3배가 증가**한다.\
-세션의 횟수도 2회로 증가한다.
+실시간 교통 상황에 대한 제보와 커뮤니티 글, 팟 모집글, 팟 채팅처럼 콘텐츠는 사용자 수와 비례적으로 증가한다. 따라서 사용자들이 체류하는 세션 시간이 증가하게 된다.\
+단순히 원하는 팟이 없으면 나가던 V1에서는 짧은 세션과 세션 1회에 발생하는 RPS를 3건으로 가정한 것에 비해 재검색과 비교를 하며 요청과 조회를 하는 등 행동이 다양해진다.\
+V2에서는 세션 시간과 세션당 RPS도 증가해 세션 1회 당 RPS는 13건으로 **약 3배가 증가하고, **세션의 횟수도 하루 2회로 증가한다. 따라서 V1의 세션당 HTTP 3건 가정을 V2에서 세션당 HTTP 13건으로 늘린다. RPS는 세션 시작률에 이 호출 수를 곱해 계산한다.
 ```yaml
 목록·검색 4건 + 상세 4건 + 혼잡도 3건 + 쓰기 1건 + 인증·기타 1건 = 세션당 HTTP 13건
 ```
-### **행사 burst RPS**
-행사 종료 상황에서는 DAU의 10%가 10분 내에 유입된다고 가정한다.
-- 이벤트 사용자: DAU의 10%
-- 사용자당 HTTP 요청: 15건
-- WebSocket 접속률: 50%
-- WebSocket 유지 시간: 10분
-- 접속자당 메시지: 6건
-- HTTP와 메시지는 5분 동안 peak까지 상승한다고 가정
 
+&nbsp;
+
+## **V2에 추가되는 FastAPI·AI 기능**
+V2에서는 기존 V1 경로에 FastAPI 서버와 두 가지 AI 기능이 추가된다.
+
+&nbsp;
+
+### **이미지 처리·판단**
+FastAPI 프로세스 내에 경량 이미지 처리·판단 모델을 상주시켜 추론을 진행한다.
 ```plain text
-HTTP peak RPS
-= 2 × 이벤트 사용자 × 15 ÷ 600초
-
-WebSocket 연결률
-= 최종 연결 수 ÷ 300초
-
-메시지 peak rate
-= 2 × 최종 연결 수 × 6 ÷ 600초
+사용자 이미지 전송
+→ Nginx
+→ Spring Boot의 인증·권한·업무 검증
+→ FastAPI 이미지 전처리
+→ 경량 모델 추론·판단
+→ Spring Boot에 결과 반환
+→ MySQL에 업무 결과 반영
 ```
-| 이벤트 사용자 | HTTP peak | 최종 WS 연결 | 연결률 | 메시지 peak |
-| --- | --- | --- | --- | --- |
-| 3,600명 | 180.0 RPS | 1,800 | 6.00/s | 36.0/s |
+이 경로는 일반 API와 달리 **이미지 크기·모델 추론 시간·동시 추론 수·worker 수**가 자원 점유를 결정한다.
+
+&nbsp;
+
+### **혼잡도 판단**
+혼잡도는 사용자 조회가 발생할 때마다 새로 계산하지 않는다. 게시글 생성을 이벤트로 처리하고, 20분 주기로 거점별 결과를 집계한다.
+```plain text
+[이벤트 경로]
+새 게시글 생성
+→ Spring Boot가 게시글·댓글 정보 조회
+→ FastAPI를 통해 외부 LLM API에 판단 요청
+→ 중간 혼잡도 결과를 메모리 캐시에 저장
+
+[20분 주기 집계 경로]
+거점별 캐시 결과 조회
+→ FastAPI가 최종 혼잡도 판단
+→ Spring Boot에 결과 전송
+→ 사용자 혼잡도 조회는 최신 완료 값을 읽음
+```
+- 실시간 축: 게시글·댓글 이벤트율, 텍스트 크기, LLM 지연·오류율
+- 배치 축: 거점 수, 거점별 캐시 항목 수, 20분 주기 내 처리 완료 시간
+
+&nbsp;
+
+### **V1과 V2의 자원 경계**
+V1의 컨테이너의 자원은 백엔드, 프론트, MySQL,Nginx 가 t3.medium의 2 vCPU를 이미 모두 배분된 상태다. 따라서 V2에 FastAPI를 같은 인스턴스에 추가할 지부터 다시 설계해야 한다.
+| 항목 | 결정에 필요한 측정값 |
+| --- | --- |
+| FastAPI 기본 비용 | 무부하 RSS·CPU, worker 수 |
+| 이미지 모델 | 모델 상주 메모리, worker별 복제량, 요청당 CPU-ms |
+| 혼잡도 캐시 | 항목당 바이트, 최대 항목 수, TTL·퇴거 비용 |
+| 외부 LLM | 지연 p95·p99, timeout·429·5xx, 동시 outbound 요청 수 |
+| 호스트 여유량 | Docker·OS·SSM·CloudWatch·page cache를 위한 메모리·CPU |
+
+FastAPI의 자원 예산과 장애 격리 방법이 결정되기 전까지 V1 테스트 결과로 V2 전체 스펙을 확정하지 않는다.
+
+&nbsp;
 
 # **V1 인프라의 한계**
-![](https://prod-files-secure.s3.us-west-2.amazonaws.com/227fcb5d-94d8-43c7-9837-a6e78a0a4b17/29743e8e-58d6-49ca-b472-1386d940d951/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466YUFBOSUB%2F20260921%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260921T001339Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjELb%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJIMEYCIQD3JWmoEz7fgwnonj8VytK9INzbIwXmS5e8NK87OyxOFQIhALPIMO16GOzXOXyfZg8f2jtnRf0JjWTWUQbZksOpTad6Kv8DCH8QABoMNjM3NDIzMTgzODA1IgzfpDQEeLrvTyD3ZS4q3APsE4AKYBxdWmFtJOzBi3j8KRIWEdUKbfZrmJK8Xvji6GHWcHX6WpF4EA%2FhjWLP9EaByrbN5Npf99lyU8ZMWYNp2f0Xwy%2FH9IuQJAV%2BafeuBNgrzWaQ22y6NmHJ2XljH5rYmMVF%2BGsdTLTY5rqweriERPajy%2BJwmNGaltYZw6sMHf1aPACMx9NX9nClXH9pbNVUwd91Y0QRs4o7gbfvMMe%2FIawdcEnm3Rlod6BM2J7be0BturXC5PVFGa5LhifxYymmns9s6ojKaezK66X7jWpGOgkKybQct%2F5pVtcYyfOhd7boUHjQMwXcu7WVjajh2ws1QkhJPt73cDLg9eZEAu%2B4f5dePl95LNWvVe04ExCw3eUa6933OtQdQTZ3rRBd5NEe2FNQjNCYtxQZopc2zkhuPIRyjgzxxLu15IPXbbR6FlEeJ7KKImO%2F7iOvqG0bJXsCs5ToPKBZEWPy1qyOKGxPNpqLKYrKHUiFUPNlQG0%2BCxZJt4klE%2F5aGLYUYF4CrKy8AV2nu8n7onDswLoVQ3E%2BOo5t1uGlY7d2W10rKQGO3I%2FzTRNt7KLzui6axB29Rp%2BO7qd3sSuUaiuk18LZEsppAtdR7dvz2sJc3TyCGBR7b6bWzOeVHcaSGOt3vjDrqcHVBjqkAVcWH%2BIZlKH2qB8fr%2Fdnxz2%2FHckJoDFKpynJSsjutKtvlk9%2B0Ocug2afGE2KWJH2M9mTHhLWOl%2BMBb4d22%2FOWRSXS2tU7E9vU7eCzWH1%2B%2F5zlVL3Lpqpr11IHpX2O2UO6MYSo1OrX%2F4zfom%2FZbIUJuaMk%2BlBdjKmiwS3VXg%2FoHM2lEOsrVswjU%2BhAz53YcyvTc8233ErZ709TDZ%2B8eym1cyC3Xw1&X-Amz-Signature=e73e8fcb8e8f838a528ca4c5d521edbebcf4383c2e93b9dce255b0131587300c&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject)\
+![](https://prod-files-secure.s3.us-west-2.amazonaws.com/227fcb5d-94d8-43c7-9837-a6e78a0a4b17/29743e8e-58d6-49ca-b472-1386d940d951/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466VMDC5CBQ%2F20260922%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260922T053100Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjENL%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJIMEYCIQDVWznj7IkZnONyg9%2Fys7tEy%2FR6VXWdNQBGBhqoA8CD9gIhALp82Rf1pOwEP%2B9yR201bbmWxzL61Gnj1gp%2Bxz%2FY7uRDKogECJr%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEQABoMNjM3NDIzMTgzODA1IgzHXRcEPF6vnj33auoq3ANvRXHmPfXublEsui51lb0RFm7W3nrSo%2BXBsZq3fCQs2SQh9QEHgdJk7vkdtQUeNGphGtUNAgdSXDj91BgqGfNT9AJbqE247VJPz%2BPAx8C9K4l4kJInBGO7o7ZEHj3TRjrdcq4ZXv%2BKk8CSfTjN7n8qwKrecsMCWPWFEJ66Q4ZCSPpVC2pjOTRpz4Az6aCU%2FjpUSzbgXuqKVheGPoi9fczBvcqwyUmfBDL1AVZcooM8N2wlS7%2F8gRAtTgw5eXKmEhfaOkzRObuOeistycZQW2wUbQ5W7wPRXEu%2Bcul54p8A%2FrAglqDZDDwGoENQHyYUV0KOGn7olNHnzYTGRi%2F3G1XIKcJZsClMxk%2FOg0W6c7KHOi04cASRKxRo26lVh%2FwyUgrKpx%2FiQyFzlsN88KFWzFLldNbUNHZeYOm%2F5BftJVzwcvbbQq9PnGH02PjVKE0tcqkrh3axR%2FJ9jSVaquGw3wdXgsPA1zM1IUYFUIfQKpb3S5ZcVpO6tHfm%2B%2B7d%2BmX5qmhF0cKe1WXl8V1wYLjd5BfmYACVbbJS9gSjf3UXgh3VeLvBLSeycDN%2BpLLANCvw2PT2ix7cnQza9qRXeozazyF6d%2F0tiV65m6D11oqzXJWHmDDvD8uNvteAqlZoNTDOt8fVBjqkAd7QPKKCAb27Hnj5gs0egCJuLjnTqycWXzmjipdYdCRsJ5tGSzgPmjt9xwGU%2BwEV5TcH4KTprYqLiT4uJy1JohmaKLzTqVNuSz2MQojadHQ7ldUykzjR3ymX5mj1GctTiNKt4NeIqzrEdRC4ICSN4%2BPprs05Q6%2FpdnP93ctuaLPo9nt6ZfMyEIP41f%2FadVMJcY31fnzrv8ciKPP01NpgrJgAaqA0&X-Amz-Signature=57ec451112887a7f77ccacc108bdfea611f2dcc577cd09517c514a94784cc16a&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject)\
 기존 인프라 구성요소는 다음과 같다.
 - t3.medium 1대
 - Frontend·backend·MySQL·Nginx 4개 컨테이너
@@ -118,19 +154,21 @@ WebSocket 연결률
 
 &nbsp;
 
-## **V1 인프라 한계 지점 부하테스트**
-V2 트래픽 가정이 V1의 어느 자원을 먼저 포화시키는지 확인하기 위해 부하테스트 시나리오를 구성해 측정하고 각 한계 지점을 측정한다.\
+## **V1 인프라 한계 지점 측정**
+V2 트래픽 가정이 V1의 어느 자원을 먼저 포화시키는지 확인하기 위해 t3.medium 환경에서 부하테스트를 진행했다. V2 트래픽 가정이 V1의 어느 자원을 먼저 포화시키는지 확인하기 위해 부하테스트 시나리오를 구성해 측정하고 각 한계 지점을 측정한다.\
 부하는 로컬 k6에서 공개 HTTPS·WSS 주소로 발생시켜 공개 DNS, TLS, Nginx를 포함한 실제 진입 경로를 측정한다.\
 관측은 Node Exporter·cAdvisor·Micrometer·mysqld-exporter를 5초 간격으로 Prometheus가 수집한다.\
-자원 순수 비용을 재는 시나리오(연결 단가, 메시지 비용, 조회 RPS)는 **REST 배경 부하 없이** 실행한다. 간섭을 재는 시나리오는 `control(단독)`과 `treatment(동시 실행)`를 같은 조건으로 연속 비교한다.\
-측정창은 시나리오당 75\~150초, 반복 1회다.\
-지연·오류율은 k6 클라이언트 측정값을 사용한다. 자원 지표는 Prometheus 값을 사용한다.
+자원 순수 비용을 재는 시나리오(연결 단가, 메시지 비용, 조회 RPS)이기 때문에 **REST 배경 부하 없이** 실행한다. 간섭을 재는 시나리오는 `control(단독)`과 `treatment(동시 실행)`를 같은 조건으로 연속 비교한다.\
+측정창은 시나리오당 75\~150초, 반복 1회로, 지연·오류율은 k6 클라이언트 측정값을 사용한다. 자원 지표는 Prometheus 값을 사용한다.
 
 &nbsp;
 
-## **1. 조회 지표 증가로 컨테이너 자원 점유**
-### **① 서비스 동작**
-사용자가 출퇴근 경로에서 이동 수단을 찾는 구간이다.
+
+&nbsp;
+
+## **게시글 조회 지표 증가로 컨테이너 자원 점유**
+### **1) 서비스 동작**
+사용자가 출퇴근 경로에서 이동 수단을 찾는 구간에 유저 플로우는 다음과 같이 동작하게 된다. 
 ```plain text
 앱 실행
 → 위치 기반 주변 팟·커뮤니티 목록 조회
@@ -138,7 +176,7 @@ V2 트래픽 가정이 V1의 어느 자원을 먼저 포화시키는지 확인�
 → 팟 상세 조회
 → 조건을 바꿔 목록 재조회
 ```
-### **② 예상 트래픽 지표**
+### **2) 예상 트래픽 지표**
 출퇴근 시간(피크 시간대 4시간)에 일간 세션의 70%가 집중될 때, 예상 사용자 수가 2만 5천명으로 V1에 비해 피크 시간대 **동시 접속자 24배 성장**한다. 채팅까지 도달하는 사용자 수도 증가하기 때문에 신규 소켓 연결 수도 동일하게 증가한다.\
 현재 시퀀스의 한 세션을 HTTP 13건으로 정의하고, 피크 4시간에 일간 세션의 70%가 집중되었을 때, 순간 피크 계수 2.0을 적용한 RPS는 **45.5 RPS**가 나온다.
 ```plain text
@@ -153,8 +191,9 @@ V2 트래픽 가정이 V1의 어느 자원을 먼저 포화시키는지 확인�
 | 36,000 | 3.501/s | **45.51** |
 
 세션이 하루 2회·3회라면 RPS는 선형으로 약 91·137 RPS가 된다. 출퇴근 왕복 사용을 반영한 **2회 세션, 약 91 RPS**을 기준으로 둔다. 단순 조회 지표는 V1의 1.25 RPS에 비해 **73배 증가**한다.
-### **③ 부하 특성**
-정상 상태에서 지속되는 처리량 부하다. 동시성이나 데이터 크기가 아니라 **요청 1건의 비용 × 초당 건수**가 자원 점유를 결정한다.
+### **3) 부하 특성**
+정상 상태에서 지속되는 처리량 부하다. 동시성이나 데이터 크기가 아니라 **요청 1건의 비용 × 초당 건수**가 자원 점유를 결정한다.\
+아직 백엔드 서버가 없기 때문에 요청 1건의 비용은 고려하지 않고 초당 건수를 ramp up 하면서 어떤 인프라 자원을 점유하는지 측정한다. 
 | 항목 | 값 |
 | --- | --- |
 | 요청 유형 | GET 목록·상세 (읽기 전용) |
@@ -162,7 +201,7 @@ V2 트래픽 가정이 V1의 어느 자원을 먼저 포화시키는지 확인�
 | 지속시간 | 피크 4시간 지속 |
 | 데이터 크기 | 목록 20건 단위 응답, 단건 상세 |
 
-### **④ 점유하는 인프라 자원**
+### **4) 점유하는 인프라 자원 예상**
 ```plain text
 목록·상세 조회
 → Nginx (0.25 vCPU · 128 MB) : TLS 종료, 프록시
@@ -171,14 +210,14 @@ V2 트래픽 가정이 V1의 어느 자원을 먼저 포화시키는지 확인�
 → MySQL (0.5 vCPU · 768 MB, buffer pool 384 MB) : 인덱스 조회, buffer pool 히트
 ```
 캐시된 값과 DB에서 읽어오는 값을 구분하기 위해 **DB를 사용하지 않는 경로**와 **DB를 사용하는 경로**를 같은 단계로 올려 Spring 자체 비용과 DB 경로 비용을 분리한다.
-### **⑤ 측정 설계**
-조회 RPS를 단계적으로 올리며 어떤 자원이 먼저 한계에 도달하는지 측정한다. WS 연결은 0으로 고정해 이후 소켓 연결 유무에 따른 성능 차이를 비교할 기준점으로 삼는다.
+### **5) 측정 설계**
+조회 RPS를 단계적으로 올리며 어떤 자원이 먼저 한계에 도달하는지 측정한다. WS 연결은 0으로 고정해 이후 소켓 연결 유무에 따른 성능 차이를 비교할 기준점으로 삼는다.\
+각 단계는 warm-up 15초 + 측정 75초이며, 측정 전 `light` 30 RPS로 3분간 JVM을 예열해 JIT·클래스로딩 영향을 제거했다.
 | 계열 | endpoint 성격 | 부하 단계 | RUN_ID |
 | --- | --- | --- | --- |
 | `light` | DB·외부 호출 없음 (Spring 자체 비용) | 50 → 150 → 300 → 500 → 700 RPS | `f-light-*` |
 | `detail` | DB 조회 포함 (풀·MySQL 비용) | 50 → 150 → 300 RPS | `f-detail-*` |
 
-각 단계는 warm-up 15초 + 측정 75초이며, 측정 전 `light` 30 RPS로 3분간 JVM을 예열해 JIT·클래스로딩 영향을 제거했다.
 ### **⑥ 측정 결과**
 | 계열·목표 RPS | 실제 RPS | p95 | p99 | 오류율 | backend CPU | CPU throttling | MySQL CPU | 호스트 CPU |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -203,11 +242,24 @@ quota 이론 상한 = 750 CPU-ms/s ÷ 요청당 CPU
 | `detail` | **0.455 CPU-ms** | 약 1,650 RPS | **3.0배 (실측 274 RPS 기준)** |
 
 MySQL CPU는 detail 274 RPS에서 0.105 cores로 배정량 0.5의 21%만 사용했다. 행사 burst의 HTTP peak 180 RPS도 이 범위 안에 있다.
-### **⑦ 판정과 인프라 구성 변경**
-- 조회 경로는 **V1의 1차 병목이 아니다.** 기준 91 RPS의 7배, 행사 peak 180 RPS의 3.6배까지 p95가 20 ms 이내이며 CPU throttling이 발생하지 않았다.
-- 따라서 **조회량을 근거로 한 scale-up(인스턴스 상향)이나 scale-out(다중 EC2)은 필요하지 않다.** 조회 때문에 인스턴스를 키우면 실제 병목(공유 자원)은 그대로 남는다.
+
+&nbsp;
+
+### **7) 부하테스트 결과에 대한 결론 : V1 인프라로 가능 **
+부하테스트에 따르면 V2 서비스 확장에 따라 성장한 RPS 수는 **V1 인프라의 한계 지점이라 보기 어렵다.** 기준 91 RPS의 7배, 행사 peak 180 RPS의 3.6배까지 p95가 20 ms 이내이며 CPU throttling이 발생하지 않았다.
+
+&nbsp;
+
+따라서 **조회량의 성장을 근거로 Spring Boot 인스턴스의 scale-up(인스턴스 상향)는 필요하지 않다.** 조회량이 커졌기 때문에 처리하는 인스턴스의 스펙을 키워도 자원을 공유한다는 실제 병목은 그대로 남게 된다.\
+** 부하테스트 결과에 따르면 scale-out(다중 EC2)또한 필요하지 않다** 확장한다고 해도 
+
+&nbsp;
+
+### 8) 조회 지연을 시키는 원인
+
+&nbsp;
+
 - 단, 이 결론은 **읽기 전용 경로에 한정**된다. 아래 3절에서 채팅 이력 저장이 같은 HikariCP 풀을 포화시키면 조회 p95가 13.6배 악화됐다. 조회 지연의 원인은 조회량이 아니라 **동시에 실행되는 쓰기**다.
-- 후속 과제: 혼잡도 조회는 조회 1건이 최신값 upsert와 이력 insert를 만드는 쓰기 부하이므로, 이 절의 읽기 측정으로 판정할 수 없다. 혼잡도 endpoint를 추가해 `K=1·5` 조건으로 3절과 동일한 control/treatment 측정이 필요하다.
 
 ## **2. WebSocket 연결 증가가 Spring 자원 점유**
 ### **① 서비스 동작**
