@@ -32,7 +32,7 @@ SLI/SLO를 정의하는 것으로 팀원과 부서 간 서비스 상태를 명�
 **"사용자가 우리 서비스에서 가장 많이 사용하는 기능은 무엇인지?"**\
 **"사용자에게 반드시 제공해야 하는 기능은 무엇인지?"**
 
-위의 질문에 대한 답과 CUJ 구체화는 [Moyeota의 CUJ(Critical User Journey) 분석]()에서 정의한다.
+위의 질문에 대한 답과 CUJ 구체화는 [Moyeota의 CUJ(Critical User Journey) 분석](https://github.com/100-hours-a-week/KTB4-3rd-CLOUD/wiki/%ED%95%B5%EC%8B%AC-%EC%82%AC%EC%9A%A9%EC%9E%90-%EC%97%AC%EC%A0%95-CUJ-%EC%A0%95%EC%9D%98#moyeota%EC%9D%98-cujcritical-user-journey-%EB%B6%84%EC%84%9D)에서 정의한다.
 <br>
 
 ### 2단계 SLI 정의 및 구현
