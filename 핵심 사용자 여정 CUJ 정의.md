@@ -140,6 +140,9 @@ WOW 경험은 현재 플로우에 존재하는 기능만으로 정의하기보�
 > 경로·시간 입력 → 모집글 등록 → 요청자 확인 → 수락 → 채팅 시작
 
 
+<br>
+
+---
 ### 참고 문헌
 [DEVOCEAN-CUJ와 QA](https://devocean.sk.com/blog/techBoardDetail.do?ID=165286&boardType=techBlog)\
 [CUJ, 목표를 달성하기 위한 사용자 여정](https://brunch.co.kr/@axdfc/22)\
