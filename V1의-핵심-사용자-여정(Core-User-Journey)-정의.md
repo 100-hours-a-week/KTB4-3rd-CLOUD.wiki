@@ -137,12 +137,6 @@ WOW 경험은 현재 플로우에 존재하는 기능만으로 정의하기보�
 
 
 ---
-
-
-<br>
-
-
----
 ### 참고 문헌
 [DEVOCEAN-핵심 사용자 여정(CUJ)와 QA](https://devocean.sk.com/blog/techBoardDetail.do?ID=165286&boardType=techBlog)\
 [핵심 사용자 여정(CUJ), 목표를 달성하기 위한 사용자 여정](https://brunch.co.kr/@axdfc/22)\
