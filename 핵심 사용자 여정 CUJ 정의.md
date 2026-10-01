@@ -18,9 +18,10 @@ SLI에서 실제 성능을 재고, 그 값이 SLO 목표를 달성하는지 확�
 예를 들어 '서비스가 느리다' 또는 '서비스가 불안정하다'라는 표현보다 '메시지 전송 API의 응답 속도가 1초 이상으로 느려지고 있어 사용자가 불편을 겪고 있다'와 같이 정량적으로 표현할 수 있어야 한다.
 
 SLI/SLO를 정의하는 것으로 팀원과 부서 간 서비스 상태를 명확하게 대화하기 위한 데이터 언어로써 '신뢰성'있는 서비스를 제공할 수 있게 된다. \
-따라서 개별 서비스의 장애 발생 여부가 아닌 CUJ 관점에서 사용자가 서비스를 **'잘 이용하고 있는가(user happiness)'를** 기준 삼아 SLI/SLO를 정의하고자 한다.
+따라서 개별 서비스의 장애 발생 여부가 아닌 CUJ 관점에서 사용자가 서비스를 **'잘 이용하고 있는가(user happiness)'를** 기준 삼아 SLI/SLO를 정의하고자 한다.\
+SLI/SLO 구현 단계는 [LY Corporation Tech Blog의 적용 사례](https://techblog.lycorp.co.jp/ko/sli-and-slo-for-improving-reliability-3)를 기반으로 작성하였다.
 
-아래 SLI/SLO 구현 단계에 대해서 [LY Corporation Tech Blog의 적용 사례](https://techblog.lycorp.co.jp/ko/sli-and-slo-for-improving-reliability-3)를 기반으로 작성하였다.
+---
 ### 1단계 CUJ 분석 및 정의
 사용자의 관점에서 서비스에서 핵심 기능이 될만한, 중요하게 생각하는 것이 무엇인지 파악된 요구사항을 기반으로 CUJ를 정의한다.
 
@@ -35,17 +36,17 @@ SLI/SLO를 정의하는 것으로 팀원과 부서 간 서비스 상태를 명�
 위의 질문에 대한 답과 CUJ 구체화는 [Moyeota의 CUJ(Critical User Journey) 분석](https://github.com/100-hours-a-week/KTB4-3rd-CLOUD/wiki/%ED%95%B5%EC%8B%AC-%EC%82%AC%EC%9A%A9%EC%9E%90-%EC%97%AC%EC%A0%95-CUJ-%EC%A0%95%EC%9D%98#moyeota%EC%9D%98-cujcritical-user-journey-%EB%B6%84%EC%84%9D)에서 정의한다.
 <br>
 
+---
 ### 2단계 SLI 정의 및 구현
 SLI 조건이 되는 핵심 CUJ 별로 측정 가능하고 의미 있는 SLI 정의가 중요하다. 
 SLI를 최대한 단순하게 집계해 시스템 성능 상태를 정확히 반영할 수 있도록 한다. 
 <br>
 
+---
 ### 3단계 SLO 타깃 설정
-SLI를 정의한 뒤에는 시스템의 특성을 잘 확인할 수 있는 최소한의 SLO를 선택하는 것이 중요하다. 
-
-
-
+SLI를 정의한 뒤에는 시스템의 특성을 잘 확인할 수 있는 최소한의 SLO를 선택하는 것이 중요하다. \
 위의 3단계를 거쳐서 모여타 서비스의 SLI/SLO를 정의하고 구현하는 과정을 통해 서비스가 조직의 비즈니스 목표와 어떻게 연관되어 있는지, SLO를 통해 서비스의 안정성과 신뢰성을 모니터링하고 관리할 수 있도록 한다. 
+
 <br>
 
 ## Moyeota의 CUJ(Critical User Journey) 분석
