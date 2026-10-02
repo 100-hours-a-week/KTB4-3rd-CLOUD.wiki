@@ -179,7 +179,11 @@ V1의 조회 한계는 45.5~91 RPS 사이다. 가장 먼저 포화되는 자원�
 V2 목표에서 웹소켓 동시 연결 1,800개와 행사 혼합 부하 226 RPS의 연결 수립 처리량을 요구할 때를 ALB를 고려할 수 있다. 
 
 
-### 최종 구성: CloudFront(정적 부하/TLS) → ALB(ACM) → ECS
+
+<br>
+
+---
+## 최종 구성: CloudFront(정적 부하/TLS) → ALB(ACM) → ECS
 
 [[V1의-Spring-Boot-컨테이너-부하-측정]] 문서에서 REST 서버와 WebSocket 서버의 분리는 확정되었고, 각 서버는 서로 다른 기준(REST는 RPS·p95/p99, WebSocket은 동시 연결 수·신규 연결률)으로 scale-out·scale-in해야 한다. 실행 환경이 ECS on EC2 또는 ECS Fargate의 컨테이너 기반이 되면, 진입점도 같은 운영 모델에 맞춰 선택한다.
 
