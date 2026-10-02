@@ -1,4 +1,4 @@
-# V1의 Spring Boot 컨테이너의 부하 지점
+# V1의 Spring Boot 컨테이너의 부하 측정
 
 > V1에서는 REST API와 WebSocket이 하나의 Spring Boot JVM에서 동작한다. WebSocket 연결이 증가하면 세션 객체와 버퍼가 heap을 점유하고, REST 요청의 직렬화와 같은 GC를 사용한다. 따라서 조회량 자체는 처리할 수 있어도 WebSocket과 REST가 동시에 발생할 때 응답 지연과 오류가 증가할 수 있다.
 
