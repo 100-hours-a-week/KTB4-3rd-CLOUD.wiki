@@ -183,7 +183,7 @@ V2 목표에서 웹소켓 동시 연결 1,800개와 행사 혼합 부하 226 RPS
 <br>
 
 ---
-## 최종 구성: CloudFront(정적 부하/TLS) → ALB(ACM) → ECS
+## 최종 구성: CloudFront(정적 부하 분산) → ALB(ACM) → ECS
 
 [[V1의-Spring-Boot-컨테이너-부하-측정]] 문서에서 REST 서버와 WebSocket 서버의 분리는 확정되었고, 각 서버는 서로 다른 기준(REST는 RPS·p95/p99, WebSocket은 동시 연결 수·신규 연결률)으로 scale-out·scale-in해야 한다. 실행 환경이 ECS on EC2 또는 ECS Fargate의 컨테이너 기반이 되면, 진입점도 같은 운영 모델에 맞춰 선택한다.
 
@@ -200,4 +200,4 @@ V1에서 Nginx가 맡던 역할은 대부분 관리형 서비스로 대체할 �
 | IP당 20 r/s(burst 40) 제한 | 정확히 대체되지 않는다. WAF rate-based 규칙(1분 이상 집계) 또는 애플리케이션 단 rate limit(Bucket4j + Redis) |
 
 
-따라서 V2의 진입점은 `Route 53 → CloudFront(정적 부하/TLS) → ALB(ACM) → ECS 서비스(Next.js / REST / WebSocket 대상 그룹 분리)`로 선정하고, Nginx는 제거하는 것을 기본안으로 한다. 
+따라서 V2의 진입점은 `Route 53 → CloudFront(정적 부하 분산) → ALB(ACM) → ECS 서비스(Next.js / REST / WebSocket 대상 그룹 분리)`로 선정하고, Nginx는 제거하는 것을 기본안으로 한다. 
