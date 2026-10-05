@@ -185,7 +185,7 @@ V2 목표에서 웹소켓 동시 연결 1,800개와 행사 혼합 부하 226 RPS
 ---
 ## 최종 구성: CloudFront(정적 부하 분산) → ALB(ACM) → ECS
 
-[[V1의-Spring-Boot-컨테이너-부하-측정]] 문서에서 REST 서버와 WebSocket 서버의 분리는 확정되었고, 각 서버는 서로 다른 기준(REST는 RPS·p95/p99, WebSocket은 동시 연결 수·신규 연결률)으로 scale-out·scale-in해야 한다. 실행 환경이 ECS on EC2 또는 ECS Fargate의 컨테이너 기반이 되면, 진입점도 같은 운영 모델에 맞춰 선택한다.
+[[V1의-Spring-Boot-컨테이너-부하-측정]] 문서에서 REST 서버와 WebSocket 서버의 분리는 확정되었고, 각 서버는 서로 다른 기준(REST는 RPS·p95/p99, WebSocket은 동시 연결 수·신규 연결률)으로 scale-out·scale-in 하도록 운영한다. 
 
 Nginx를 ECS 태스크로 옮기는 방법도 가능하지만, 진입점을 여러 태스크로 분산하는 순간 로드밸런서가 다시 필요해진다. CloudFront의 VPC 원본은 ALB·NLB·EC2만 지정할 수 있어서 Nginx 태스크 여러 개에 직접 연결할 수 없다. 결과적으로 `CloudFront → ALB/NLB → Nginx 태스크 → REST/WebSocket 태스크` 구조가 되어, ALB 비용은 그대로 들고 Nginx가 관리 대상 hop으로 하나 더 남는다.
 
