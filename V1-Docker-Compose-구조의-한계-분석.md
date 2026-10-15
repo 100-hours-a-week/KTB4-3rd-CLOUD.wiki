@@ -12,7 +12,7 @@ V1은 Dev와 Prod를 각각 t3.medium(2 vCPU / 4 GiB) EC2 1대에서 운영한�
 3. `/api` 경로는 Spring Boot 컨테이너로 전달하고, Spring Boot는 같은 호스트의 MySQL 컨테이너에 접근한다.
 4. `/api/wss` 경로는 HTTP Upgrade 후 **REST API와 같은 Spring Boot JVM** 안의 STOMP WebSocket 서버로 연결한다.
 
-컨테이너별 자원은 호스트 CPU를 100% 배분하도록 설정되어 있다. ([wiki-403-V1-한계-지점과-scale-out-scale-up](https://github.com/100-hours-a-week/KTB4-3rd-CLOUD/wiki/wiki-403-V1-%ED%95%9C%EA%B3%84-%EC%A7%80%EC%A0%90%EA%B3%BC-scale-out-scale-up))
+컨테이너별 자원은 호스트 CPU를 100% 배분하도록 설정되어 있다. 
 
 | 컨테이너 | CPU | 메모리 | 기본 설정값 |
 | --- | ---: | ---: | --- |
