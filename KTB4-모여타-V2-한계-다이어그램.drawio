@@ -1,0 +1,346 @@
+<mxfile host="app.diagrams.net" agent="Claude" pages="2">
+  <diagram name="V2 조회 트래픽 증가 — V1 한계" id="v2-read-traffic">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1700" pageHeight="1060" math="0" shadow="0">
+      <root>
+        <mxCell id="v4-0" />
+        <mxCell id="v4-1" parent="v4-0" />
+        <mxCell id="v4-title" parent="v4-1" style="text;html=1;align=left;verticalAlign=middle;fontSize=24;fontStyle=1;fontColor=#1F2937;" value="V2 조회 트래픽 증가 — V1 아키텍처 한계 도달 경로" vertex="1">
+          <mxGeometry height="36" width="1200" x="50" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-sub" parent="v4-1" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#64748B;" value="락 경합이 없어도 조회 지연만으로 커넥션 풀이 고갈되고 매칭 · 정산이 실패한다" vertex="1">
+          <mxGeometry height="24" width="1250" x="50" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-lg1" parent="v4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=2;fontSize=11;fontColor=#1D4ED8;" value="정상 요청 흐름" vertex="1">
+          <mxGeometry height="24" width="170" x="1330" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-lg2" parent="v4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=2;fontSize=11;fontColor=#B91C1C;" value="한계 · 장애 전파" vertex="1">
+          <mxGeometry height="24" width="170" x="1330" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-lg3" parent="v4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDEEE3;strokeColor=#ED7100;strokeWidth=2;fontSize=11;fontColor=#9A3412;" value="V2에서 부하 집중" vertex="1">
+          <mxGeometry height="24" width="170" x="1512" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-lg4" parent="v4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=2;fontSize=11;fontColor=#475569;" value="[가정] 기본값 기준" vertex="1">
+          <mxGeometry height="24" width="170" x="1512" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-cloud" parent="v4-1" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_aws_cloud_alt;strokeColor=#232F3E;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#232F3E;dashed=0;" value=" &lt;b&gt;AWS Cloud&lt;/b&gt;" vertex="1">
+          <mxGeometry height="740" width="900" x="400" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-region" parent="v4-cloud" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_region;strokeColor=#00A4A6;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#147EBA;dashed=1;" value="서울 리전 · 단일 AZ" vertex="1">
+          <mxGeometry height="680" width="860" x="20" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-vpc" parent="v4-region" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_vpc2;strokeColor=#8C4FFF;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#8C4FFF;dashed=0;" value="VPC 10.0.0.0/16" vertex="1">
+          <mxGeometry height="600" width="620" x="20" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-subnet" parent="v4-vpc" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_security_group;strokeColor=#7AA116;fillColor=#F2F6E8;verticalAlign=top;align=left;spacingLeft=30;fontColor=#248814;dashed=0;" value="Public subnet 10.0.1.0/24" vertex="1">
+          <mxGeometry height="525" width="580" x="20" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-ec2" parent="v4-subnet" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_ec2_instance_contents;strokeColor=#D86613;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#D86613;dashed=0;" value="Prod EC2 · t3.medium (2 vCPU / 4 GiB)" vertex="1">
+          <mxGeometry height="450" width="530" x="25" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-igw" parent="v4-region" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.internet_gateway;" value="IGW" vertex="1">
+          <mxGeometry height="40" width="40" x="230" y="15" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-cw" parent="v4-region" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch_2;" value="CloudWatch" vertex="1">
+          <mxGeometry height="45" width="45" x="700" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-s3" parent="v4-region" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#7AA116;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" value="S3" vertex="1">
+          <mxGeometry height="45" width="45" x="700" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-ssm" parent="v4-region" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.systems_manager;" value="SSM" vertex="1">
+          <mxGeometry height="45" width="45" x="700" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-nginx" parent="v4-ec2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDF2F8;strokeColor=#DB2777;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#1F2937;" value="① Nginx&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;0.25 vCPU · TLS 집중&lt;/font&gt;" vertex="1">
+          <mxGeometry height="66" width="200" x="30" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-next" parent="v4-ec2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDEEE3;strokeColor=#ED7100;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#1F2937;" value="② Next.js SSR&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;0.5 vCPU · 렌더당 API 1회&lt;/font&gt;" vertex="1">
+          <mxGeometry height="66" width="200" x="30" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-spring" parent="v4-ec2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDEEE3;strokeColor=#ED7100;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#1F2937;" value="③ Spring Boot&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;0.75 vCPU · 768MB&lt;br&gt;조회 · 쓰기 · WS 공용&lt;/font&gt;" vertex="1">
+          <mxGeometry height="96" width="200" x="30" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-pool" parent="v4-ec2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#1F2937;" value="④ Connection Pool&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;max 10 [가정]&lt;/font&gt;" vertex="1">
+          <mxGeometry height="80" width="210" x="280" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-mysql" parent="v4-ec2" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=10;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#1F2937;" value="⑤ MySQL&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;buffer pool 128MB [가정]&lt;/font&gt;" vertex="1">
+          <mxGeometry height="95" width="210" x="280" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-ebs" parent="v4-ec2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#1F2937;" value="⑥ EBS&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;DB · 로그 · 이미지 공유&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72" width="210" x="280" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-actor" parent="v4-1" style="shape=actor;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;fontSize=11;" value="V2 사용자" vertex="1">
+          <mxGeometry height="54" width="36" x="70" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-in" parent="v4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDEEE3;strokeColor=#ED7100;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#9A3412;" value="V2 조회 유입&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;DAU 30,000 (20배)&lt;br&gt;사용자당 요청 2~3배&lt;br&gt;조회 50~70 RPS&lt;br&gt;쓰기 5~11 RPS&lt;/font&gt;" vertex="1">
+          <mxGeometry height="110" width="215" x="45" y="505" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-r53" parent="v4-1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.route_53_application_recovery_controller;" value="Route 53" vertex="1">
+          <mxGeometry height="42" width="42" x="295" y="432" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-e0" edge="1" parent="v4-1" source="v4-actor" target="v4-r53" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#EA580C;strokeWidth=3;fontSize=11;fontColor=#EA580C;labelBackgroundColor=#FFFFFF;" value="조회 50~70 RPS">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v4-e1" edge="1" parent="v4-1" source="v4-r53" target="v4-igw" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#7C3AED;strokeWidth=2;fontSize=11;fontColor=#7C3AED;labelBackgroundColor=#FFFFFF;" value="단일 A 레코드">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v4-e2" edge="1" parent="v4-1" source="v4-igw" target="v4-nginx" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#EA580C;strokeWidth=3;fontSize=11;fontColor=#EA580C;labelBackgroundColor=#FFFFFF;" value="HTTPS · TLS">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v4-e3" edge="1" parent="v4-1" source="v4-nginx" target="v4-next" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#2563EB;strokeWidth=2;fontSize=11;fontColor=#2563EB;labelBackgroundColor=#FFFFFF;" value="페이지">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v4-e4" edge="1" parent="v4-1" source="v4-next" target="v4-spring" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#EA580C;strokeWidth=3;fontSize=11;fontColor=#EA580C;labelBackgroundColor=#FFFFFF;" value="SSR 1건 = API 1회 추가">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v4-e5" edge="1" parent="v4-1" source="v4-nginx" target="v4-spring" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#2563EB;strokeWidth=2;fontSize=11;fontColor=#2563EB;labelBackgroundColor=#FFFFFF;" value="REST">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v4-e6" edge="1" parent="v4-1" source="v4-spring" target="v4-pool" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#DC2626;strokeWidth=3;fontSize=11;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" value="필요 커넥션 70 × 500ms = 35">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v4-e7" edge="1" parent="v4-1" source="v4-pool" target="v4-mysql" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#DC2626;strokeWidth=3;fontSize=11;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" value="p95 500ms [측정]">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v4-e8" edge="1" parent="v4-1" source="v4-mysql" target="v4-ebs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#DC2626;strokeWidth=3;fontSize=11;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;dashed=1;" value="buffer pool miss">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v4-e9" edge="1" parent="v4-1" source="v4-spring" target="v4-ebs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#DB2777;strokeWidth=2;fontSize=11;fontColor=#DB2777;labelBackgroundColor=#FFFFFF;dashed=1;" value="앱 로그 동일 볼륨">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v4-e10" edge="1" parent="v4-1" source="v4-ebs" target="v4-s3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#7AA116;strokeWidth=2;fontSize=11;fontColor=#7AA116;labelBackgroundColor=#FFFFFF;" value="백업">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v4-e11" edge="1" parent="v4-1" source="v4-spring" target="v4-cw" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#E7157B;strokeWidth=2;fontSize=11;fontColor=#E7157B;labelBackgroundColor=#FFFFFF;dashed=1;" value="로그">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v4-efb" edge="1" parent="v4-1" source="v4-pool" target="v4-actor" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#DC2626;strokeWidth=3;fontSize=11;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;dashed=1;" value="5xx → 새로고침 → 요청 재유입">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1310" y="915" />
+              <mxPoint x="28" y="915" />
+              <mxPoint x="28" y="447" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v4-chipT" parent="v4-1" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#334155;" value="한계 도달 경로" vertex="1">
+          <mxGeometry height="26" width="240" x="50" y="948" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-ch0" parent="v4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#ED7100;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#9A3412;" value="1. 조회 50~70 RPS 유입&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;DAU 20배 × 요청 2~3배&lt;/font&gt;" vertex="1">
+          <mxGeometry height="62" width="238" x="50" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-ch1" parent="v4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#ED7100;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#9A3412;" value="2. SSR이 Spring 호출 2배&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;렌더 1건마다 API 1회 추가&lt;/font&gt;" vertex="1">
+          <mxGeometry height="62" width="238" x="318" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-che1" edge="1" parent="v4-1" source="v4-ch0" target="v4-ch1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#ED7100;strokeWidth=2;fontSize=11;fontColor=#ED7100;labelBackgroundColor=#FFFFFF;" value="">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v4-ch2" parent="v4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#B91C1C;" value="3. 워킹셋 &gt; buffer pool 128MB&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;컨테이너 768MB 제약&lt;/font&gt;" vertex="1">
+          <mxGeometry height="62" width="238" x="586" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-che2" edge="1" parent="v4-1" source="v4-ch1" target="v4-ch2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#DC2626;strokeWidth=2;fontSize=11;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" value="">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v4-ch3" parent="v4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#B91C1C;" value="4. EBS 랜덤 읽기&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;DB · 로그 · 이미지 동일 볼륨&lt;/font&gt;" vertex="1">
+          <mxGeometry height="62" width="238" x="854" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-che3" edge="1" parent="v4-1" source="v4-ch2" target="v4-ch3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#DC2626;strokeWidth=2;fontSize=11;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" value="">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v4-ch4" parent="v4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#B91C1C;" value="5. p95 50ms → 500ms&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;[측정] 확정 필요&lt;/font&gt;" vertex="1">
+          <mxGeometry height="62" width="238" x="1122" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-che4" edge="1" parent="v4-1" source="v4-ch3" target="v4-ch4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#DC2626;strokeWidth=2;fontSize=11;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" value="">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v4-ch5" parent="v4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDF2F8;strokeColor=#DB2777;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#9D174D;" value="6. 필요 커넥션 35 / 풀 10&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;매칭 · 정산 5xx&lt;/font&gt;" vertex="1">
+          <mxGeometry height="62" width="238" x="1390" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="v4-che5" edge="1" parent="v4-1" source="v4-ch4" target="v4-ch5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#DB2777;strokeWidth=2;fontSize=11;fontColor=#DB2777;labelBackgroundColor=#FFFFFF;" value="">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="V2 WebSocket 동시 연결 증가 — Spring Boot 한계" id="v2-websocket-limit">
+    <mxGraphModel dx="1006" dy="981" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="1060" math="0" shadow="0">
+      <root>
+        <mxCell id="v5-0" />
+        <mxCell id="v5-1" parent="v5-0" />
+        <mxCell id="v5-title" parent="v5-1" style="text;html=1;align=left;verticalAlign=middle;fontSize=24;fontStyle=1;fontColor=#1F2937;" value="V2 WebSocket 동시 연결 증가 — Spring Boot 한계 도달 경로" vertex="1">
+          <mxGeometry height="36" width="1200" x="50" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-sub" parent="v5-1" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#64748B;" value="사용자 증가가 연결 · 메모리 · FD · DB 부하를 순환 증폭시켜 연결 실패와 재접속 폭주로 이어진다" vertex="1">
+          <mxGeometry height="24" width="1250" x="50" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-lg1" parent="v5-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=2;fontSize=11;fontColor=#1D4ED8;" value="정상 요청 흐름" vertex="1">
+          <mxGeometry height="24" width="170" x="1330" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-lg2" parent="v5-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=2;fontSize=11;fontColor=#B91C1C;" value="한계 · 장애 전파" vertex="1">
+          <mxGeometry height="24" width="170" x="1330" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-lg3" parent="v5-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDEEE3;strokeColor=#ED7100;strokeWidth=2;fontSize=11;fontColor=#9A3412;" value="V2에서 부하 집중" vertex="1">
+          <mxGeometry height="24" width="170" x="1512" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-lg4" parent="v5-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=2;fontSize=11;fontColor=#475569;" value="[가정] 기본값 기준" vertex="1">
+          <mxGeometry height="24" width="170" x="1512" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-cloud" parent="v5-1" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_aws_cloud_alt;strokeColor=#232F3E;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#232F3E;dashed=0;" value=" &lt;b&gt;AWS Cloud&lt;/b&gt;" vertex="1">
+          <mxGeometry height="740" width="900" x="400" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-region" parent="v5-cloud" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_region;strokeColor=#00A4A6;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#147EBA;dashed=1;" value="서울 리전 · 단일 AZ" vertex="1">
+          <mxGeometry height="680" width="860" x="20" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-vpc" parent="v5-region" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_vpc2;strokeColor=#8C4FFF;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#8C4FFF;dashed=0;" value="VPC 10.0.0.0/16" vertex="1">
+          <mxGeometry height="600" width="620" x="20" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-subnet" parent="v5-vpc" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_security_group;strokeColor=#7AA116;fillColor=#F2F6E8;verticalAlign=top;align=left;spacingLeft=30;fontColor=#248814;dashed=0;" value="Public subnet 10.0.1.0/24" vertex="1">
+          <mxGeometry height="525" width="580" x="20" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-ec2" parent="v5-subnet" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_ec2_instance_contents;strokeColor=#D86613;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#D86613;dashed=0;" value="Prod EC2 · t3.medium (2 vCPU / 4 GiB)" vertex="1">
+          <mxGeometry height="450" width="530" x="25" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-nginx" parent="v5-ec2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#1F2937;" value="① Nginx&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;프론트 + 업스트림 소켓&lt;br&gt;WebSocket 연결당 약 2개 FD&lt;/font&gt;" vertex="1">
+          <mxGeometry height="66" width="200" x="30" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-next" parent="v5-ec2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F0FE;strokeColor=#4C86D6;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#1F2937;" value="Next.js SSR&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;이 경로에서는 부하 낮음&lt;/font&gt;" vertex="1">
+          <mxGeometry height="66" width="200" x="30" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-spring" parent="v5-ec2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#1F2937;" value="②③ Spring Boot&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;768MB + swap 256MB&lt;br&gt;Heap · Native · Direct Buffer · WS 공용&lt;/font&gt;" vertex="1">
+          <mxGeometry height="96" width="200" x="30" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-pool" parent="v5-ec2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDF2F8;strokeColor=#DB2777;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#1F2937;" value="④ DB Connection Pool&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;메시지·상태 조회/저장 시 사용&lt;br&gt;조회·쓰기와 자원 공유&lt;/font&gt;" vertex="1">
+          <mxGeometry height="80" width="210" x="280" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-mysql" parent="v5-ec2" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=10;whiteSpace=wrap;html=1;fillColor=#FFF4E5;strokeColor=#E8A33D;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#1F2937;" value="⑤ MySQL&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;0.5 vCPU · 768MB&lt;br&gt;메시지 저장 · 팟 상태 변경 · Row Lock&lt;/font&gt;" vertex="1">
+          <mxGeometry height="95" width="210" x="280" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-ebs" parent="v5-ec2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontSize=12;fontStyle=1;fontColor=#1F2937;" value="④ EBS&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;swap I/O + DB 파일&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72" width="210" x="280" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-igw" parent="v5-region" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.internet_gateway;" value="IGW" vertex="1">
+          <mxGeometry height="40" width="40" x="230" y="15" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-cw" parent="v5-region" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch_2;" value="CloudWatch" vertex="1">
+          <mxGeometry height="45" width="45" x="700" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-s3" parent="v5-region" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#7AA116;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" value="S3" vertex="1">
+          <mxGeometry height="45" width="45" x="700" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-ssm" parent="v5-region" style="sketch=0;points=[[0,0,0],[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0,0],[0,1,0],[0.25,1,0],[0.5,1,0],[0.75,1,0],[1,1,0],[0,0.25,0],[0,0.5,0],[0,0.75,0],[1,0.25,0],[1,0.5,0],[1,0.75,0]];outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.systems_manager;" value="SSM" vertex="1">
+          <mxGeometry height="45" width="45" x="700" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-actor" parent="v5-1" style="shape=actor;whiteSpace=wrap;html=1;verticalLabelPosition=bottom;verticalAlign=top;fontSize=11;" value="V2 사용자" vertex="1">
+          <mxGeometry height="66" width="45" x="100" y="408" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-r53" parent="v5-1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.route_53_application_recovery_controller;" value="Route 53" vertex="1">
+          <mxGeometry height="42" width="42" x="300" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-e0" edge="1" parent="v5-1" source="v5-actor" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#EA580C;strokeWidth=3;fontSize=11;fontColor=#EA580C;labelBackgroundColor=#FFFFFF;" target="v5-r53" value="사용자 증가 · 채팅방 진입 증가">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-e1" edge="1" parent="v5-1" source="v5-r53" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#7C3AED;strokeWidth=2;fontSize=11;fontColor=#7C3AED;labelBackgroundColor=#FFFFFF;" target="v5-igw" value="단일 A 레코드">
+          <mxGeometry relative="1" x="-0.5463" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="320.94" y="220.06" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v5-e2" edge="1" parent="v5-1" source="v5-igw" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#EA580C;strokeWidth=3;fontSize=11;fontColor=#EA580C;labelBackgroundColor=#FFFFFF;" target="v5-nginx" value="WebSocket Upgrade · TLS handshake">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-e3" edge="1" parent="v5-1" source="v5-nginx" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#DC2626;strokeWidth=3;fontSize=11;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" target="v5-spring" value="업스트림 소켓 · 연결 유지">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-e4" edge="1" parent="v5-1" source="v5-nginx" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#2563EB;strokeWidth=2;fontSize=11;fontColor=#2563EB;labelBackgroundColor=#FFFFFF;" target="v5-next" value="페이지">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-e5" edge="1" parent="v5-1" source="v5-spring" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#DB2777;strokeWidth=2;fontSize=11;fontColor=#DB2777;labelBackgroundColor=#FFFFFF;dashed=1;" target="v5-pool" value="메시지·상태 조회/저장">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-e6" edge="1" parent="v5-1" source="v5-pool" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#CA8A04;strokeWidth=2;fontSize=11;fontColor=#CA8A04;labelBackgroundColor=#FFFFFF;" target="v5-mysql" value="쿼리">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-e7" edge="1" parent="v5-1" source="v5-spring" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#DC2626;strokeWidth=3;fontSize=11;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;dashed=1;" target="v5-ebs" value="swap 페이지 I/O · GC 지연">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-e8" edge="1" parent="v5-1" source="v5-mysql" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#CA8A04;strokeWidth=2;fontSize=11;fontColor=#CA8A04;labelBackgroundColor=#FFFFFF;" target="v5-ebs" value="DB 파일">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-e9" edge="1" parent="v5-1" source="v5-ebs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#7AA116;strokeWidth=2;fontSize=11;fontColor=#7AA116;labelBackgroundColor=#FFFFFF;" target="v5-s3" value="백업">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-e10" edge="1" parent="v5-1" source="v5-spring" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#E7157B;strokeWidth=2;fontSize=11;fontColor=#E7157B;labelBackgroundColor=#FFFFFF;dashed=1;" target="v5-cw" value="OOM 시 스트림 단절">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-efb" edge="1" parent="v5-1" source="v5-spring" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#DC2626;strokeWidth=3;fontSize=11;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;dashed=1;" target="v5-actor" value="연결 실패·timeout → 재접속 폭주 → 부하 재증가">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1310" y="915" />
+              <mxPoint x="28" y="915" />
+              <mxPoint x="28" y="447" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="v5-chipT" parent="v5-1" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#334155;" value="한계 도달 경로" vertex="1">
+          <mxGeometry height="26" width="240" x="50" y="948" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-ch0" parent="v5-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#ED7100;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#9A3412;" value="1. 사용자 증가&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;채팅방 진입 증가&lt;/font&gt;" vertex="1">
+          <mxGeometry height="62" width="220" x="50" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-ch1" parent="v5-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#ED7100;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#9A3412;" value="2. WebSocket 동시 연결 증가&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;[가정] 1,000~3,000개&lt;/font&gt;" vertex="1">
+          <mxGeometry height="62" width="220" x="285" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-che1" edge="1" parent="v5-1" source="v5-ch0" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#DB2777;strokeWidth=2;fontSize=11;fontColor=#DB2777;labelBackgroundColor=#FFFFFF;" target="v5-ch1" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-ch2" parent="v5-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDF2F8;strokeColor=#DB2777;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#9D174D;" value="3. 연결별 메모리·FD 증가&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;Nginx 약 2 FD + Spring 소켓&lt;/font&gt;" vertex="1">
+          <mxGeometry height="62" width="220" x="520" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-che2" edge="1" parent="v5-1" source="v5-ch1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#DB2777;strokeWidth=2;fontSize=11;fontColor=#DB2777;labelBackgroundColor=#FFFFFF;" target="v5-ch2" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-ch3" parent="v5-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#B91C1C;" value="4. 연결·메시지 처리 지연&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;handshake · 직렬화 · heartbeat · DB&lt;/font&gt;" vertex="1">
+          <mxGeometry height="62" width="220" x="755" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-che3" edge="1" parent="v5-1" source="v5-ch2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#DC2626;strokeWidth=2;fontSize=11;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" target="v5-ch3" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-ch4" parent="v5-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#B91C1C;" value="5. 연결 실패·재접속 증가&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;timeout → 재접속 폭주&lt;/font&gt;" vertex="1">
+          <mxGeometry height="62" width="220" x="990" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-che4" edge="1" parent="v5-1" source="v5-ch3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#DC2626;strokeWidth=2;fontSize=11;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" target="v5-ch4" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-ch5" parent="v5-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#B91C1C;" value="6. Spring Boot 부하 증가&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;메모리 · CPU · 요청 스레드&lt;/font&gt;" vertex="1">
+          <mxGeometry height="62" width="220" x="1225" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-che5" edge="1" parent="v5-1" source="v5-ch4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#DC2626;strokeWidth=2;fontSize=11;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" target="v5-ch5" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-ch6" parent="v5-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#B91C1C;" value="7. MySQL 부하 재증가&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;메시지·상태 저장 · Pool · Row Lock&lt;/font&gt;" vertex="1">
+          <mxGeometry height="62" width="220" x="1460" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="v5-che6" edge="1" parent="v5-1" source="v5-ch5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#DC2626;strokeWidth=2;fontSize=11;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" target="v5-ch6" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
