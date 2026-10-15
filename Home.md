@@ -121,19 +121,6 @@ flowchart LR
 | [V1 Socket 서버 부하 측정](V1의-Socket-서버-부하-측정) | WebSocket 연결 수립·유지와 STOMP 메시지 저장·전달 경로 실측. 1차 한계는 메시지 저장이 아닌 연결 수립 구간에서 발생 | 목표 36 msg/s 중 8.66 msg/s · 연결 실패 후 OOM Kill · V2 시작 스펙 0.5 vCPU / 1 GiB × 3대 |
 | [V1 Docker Compose 구조의 한계 분석](V1-Docker-Compose-구조의-한계-분석) | V1의 현재 구조와 부하 측정으로 확인한 한계, V2 성장 시 드러나는 구조적 한계를 정리해 V2 인프라 요구사항을 도출 | t3.medium 1대에 CPU 2.00 전량 배분 · REST·WebSocket이 한 JVM · HikariCP 10 |
 
-### V1 부하테스트 작업 기록
-
-> 위 문서들을 정리하기 전의 부하테스트 설계·실행·실측 기록입니다.
-
-| 문서 | 요약 | 핵심 수치·결정 |
-| --- | --- | --- |
-| [402 부하테스트 설계 V2](402-V1-load-test-design-v2) | V1에서 최초로 포화되는 자원과 장애 전파 경로를 찾기 위한 설계, MAU·DAU 재선정과 RPS 산정 | MAU 1,150,000 · DAU 36,008 · C_safe = C_knee × 0.7 |
-| [402 부하테스트 실행](402-V1-load-test-execution) | 공개 진입점 대상 k6 실행 기준, 환경 설정·관측 구조·병목 구간별 시나리오 | public DNS·TLS·Nginx를 포함한 부하 경로 |
-| [403 집중 부하테스트 실행 계획](403-V1-focused-load-test-plan) | WebSocket 연결·연결 시도율·메시지 유형·DB 점유·인기 팟 경합·조회 증가를 질문별로 측정하는 계획 | F1~F5 단계 · 메시지 유형 2×2×2 요인 설계 |
-| [404 한계 분석 보고서 골격](404-V1-limit-analysis-report-outline) | 한계 분석 보고서의 목차와 각 절이 증명할 내용을 고정 | 서비스 동작 → 트래픽 → 부하 특성 → 자원 → 측정 → 결과 → 결정 |
-| [405 V1 한계 지점 실측 분석](405-V1-limit-analysis-measured) | 2026-09-20 실측으로 세 시나리오의 한계 지점과 장애 전파를 분석 | 조회 641 RPS에서도 p95 19.4 ms · 한계는 WS 약 1,700 연결·HikariCP 10·hot-row lock |
-| [406 SLI/SLO 기준 부하테스트 수정](406-V1-real-server-loadtest-redesign) | SLI/SLO 정의와 실제 BE 코드에 맞춰 부하테스트 대상 API와 판정 기준을 수정 | 픽스처 → 실제 API · 상태코드 → SLI good/bad 판정 |
-| [V1 한계 지점과 scale-out·scale-up](wiki-403-V1-한계-지점과-scale-out-scale-up) | 서비스·트래픽 가정에서 출발해 V1 한계를 수치로 증명하고 scale-out·scale-up 방향을 결정 | DAU 1,500 → 36,000 · SPOF · AI 기능 한계 가설 |
 
 <sub>[⬆ 목차로](#목차)</sub>
 
