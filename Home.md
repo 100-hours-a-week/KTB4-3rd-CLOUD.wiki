@@ -12,12 +12,13 @@
 | # | 작업 분류 | 진행 단계 | 문서 수 |
 | :-: | --- | --- | :-: |
 | 0 | [서비스와 팀 운영 가정](#0-서비스와-팀-운영-가정) | 1단계 | 4 |
-| 1 | [V1 인프라 설계와 컨테이너 환경 구축](#1-v1-인프라-설계와-컨테이너-환경-구축) | 1단계 | 4 |
+| 1 | [V1 인프라 설계와 컨테이너 환경 구축](#1-v1-인프라-설계와-컨테이너-환경-구축) | 1단계 | 7 |
 | 2 | [CI 파이프라인 설계](#2-ci-파이프라인-설계) | 2단계 | 1 |
 | 3 | [CD 파이프라인 설계](#3-cd-파이프라인-설계) | 3단계 | 1 |
 | 4 | [신뢰성 지표 정의 CUJ와 SLI SLO](#4-신뢰성-지표-정의-cuj와-sli-slo) | 1단계 | 2 |
-| 5 | [V2 확장 가정과 V1 부하 측정](#5-v2-확장-가정과-v1-부하-측정) | 4단계 | 3 |
-| 6 | [V2 인프라 설계](#6-v2-인프라-설계) | 4단계 | 4 |
+| 5 | [V2 확장 가정과 V1 부하 측정](#5-v2-확장-가정과-v1-부하-측정) | 4단계 | 11 |
+| 6 | [V2 인프라 설계](#6-v2-인프라-설계) | 4단계 | 7 |
+| 7 | [V2 모니터링과 장애 알림](#7-v2-모니터링과-장애-알림) | 4단계 | 2 |
 
 ### 문서 흐름
 
@@ -30,6 +31,7 @@ flowchart LR
     E --> F["5. V2 확장 가정<br/>V1 부하 측정"]
     D --> F
     F --> G["6. V2 인프라<br/>CloudFront·ALB·ECS·RDS·Redis"]
+    G --> H["7. 모니터링·장애 알림<br/>PLG + Alloy · Discord"]
 ```
 
 ### 처음 읽는다면 추천 순서
@@ -67,6 +69,9 @@ flowchart LR
 | [Docker Compose 운영](102-Docker-Compose-운영) | 인스턴스 스펙 선정, 컨테이너별 CPU·메모리 제한, 도커 네트워크 분리, 의존성·재시작·실행 순서, 이미지 태그 방식 | Dev t3.medium · Prod t3.medium + swap · 앱/DB 네트워크 분리 |
 | [V1 아키텍처 설계](103-V1-아키텍쳐-설계) | Public Subnet 선택(NAT 비용 회피), Dev/Prod 보안 그룹, IAM, CloudWatch 로그, S3 백업, Nginx 라우팅 구조 | NAT 월 약 $86 절감 · Prod는 SSM 접속 |
 | [초기 컨테이너 환경 구축](501-초기-컨테이너-환경-구축) | 마일스톤별 실제 구축 기록: M1 Dockerfile(멀티 스테이지), M2 AWS 리소스·Compose 실행 환경과 브랜치·태그 정책, M3 CI/CD(GitHub Actions → ECR → EC2) | OIDC 연동 · Discord Webhook 실패 알림 |
+| [Docker Compose 기반 배포 마일스톤](103-Milestones-Docker-Compose) | V1의 이미지, Compose 실행 환경, CI/CD를 M1~M3 마일스톤으로 나눠 단계별 완료 조건과 산출물을 정의 | M1 Dockerfile · M2 Compose·Nginx · M3 ECR publish·SSM deploy·rollback |
+| [V1 아키텍처 IaC 입력 명세](103-V1-IaC-Input-Spec) | V1 아키텍처 결정을 Terraform 리소스·변수·IAM 권한·미결정 값으로 나눈 입력 명세 | 값 상태를 확정 / 초기 권장 / 결정 필요로 구분 |
+| [MySQL SSM 접근 구성 스프린트 백로그](405-MySQL-SSM-access-sprint-backlog) | 백엔드 개발자가 DB 포트를 공개하지 않고 개인 IAM User와 SSM 포트포워딩으로 Dev MySQL에 접속하는 구성 | 루프백 3306 바인딩 · `moyeota_dev_rw` 역할(DML·DDL) |
 
 <sub>[⬆ 목차로](#목차)</sub>
 
@@ -114,6 +119,21 @@ flowchart LR
 | [V2 서비스 확장 가정 및 V1의 한계 지점](V2-서비스-확장-가정-및-V1의-한계-지점) | V2 기능(혼잡도·정산 AI)과 6개 업무지구 확장 가정, V2 운영 SLO와 검증 시나리오, V1 부하 측정 결과(Nginx OOM, HikariCP 대기열 포화, 좌석·택시팟 경합) | DAU 24배 · 피크 91 RPS · 행사 중첩 225.5 RPS · WebSocket 1,800 연결 |
 | [V1 사용자 여정 기반 부하테스트 시나리오 설계](V1의-핵심-사용자-여정-기반-부하테스트-시나리오-설계) | S1 조회 증가, S2·S3 WebSocket 연결·채팅 저장, S4 인기 팟 좌석 경합, S5 혼합·행사 스파이크 시나리오와 SLI 판정·원인 분석 지표 | k6 시나리오 · CUJ 3종 분당 12회씩 시작 |
 | [V1 Socket 서버 부하 측정](V1의-Socket-서버-부하-측정) | WebSocket 연결 수립·유지와 STOMP 메시지 저장·전달 경로 실측. 1차 한계는 메시지 저장이 아닌 연결 수립 구간에서 발생 | 목표 36 msg/s 중 8.66 msg/s · 연결 실패 후 OOM Kill · V2 시작 스펙 0.5 vCPU / 1 GiB × 3대 |
+| [V1 Docker Compose 구조의 한계 분석](V1-Docker-Compose-구조의-한계-분석) | V1의 현재 구조와 부하 측정으로 확인한 한계, V2 성장 시 드러나는 구조적 한계를 정리해 V2 인프라 요구사항을 도출 | t3.medium 1대에 CPU 2.00 전량 배분 · REST·WebSocket이 한 JVM · HikariCP 10 |
+
+### V1 부하테스트 작업 기록
+
+> 위 문서들을 정리하기 전의 부하테스트 설계·실행·실측 기록입니다.
+
+| 문서 | 요약 | 핵심 수치·결정 |
+| --- | --- | --- |
+| [402 부하테스트 설계 V2](402-V1-load-test-design-v2) | V1에서 최초로 포화되는 자원과 장애 전파 경로를 찾기 위한 설계, MAU·DAU 재선정과 RPS 산정 | MAU 1,150,000 · DAU 36,008 · C_safe = C_knee × 0.7 |
+| [402 부하테스트 실행](402-V1-load-test-execution) | 공개 진입점 대상 k6 실행 기준, 환경 설정·관측 구조·병목 구간별 시나리오 | public DNS·TLS·Nginx를 포함한 부하 경로 |
+| [403 집중 부하테스트 실행 계획](403-V1-focused-load-test-plan) | WebSocket 연결·연결 시도율·메시지 유형·DB 점유·인기 팟 경합·조회 증가를 질문별로 측정하는 계획 | F1~F5 단계 · 메시지 유형 2×2×2 요인 설계 |
+| [404 한계 분석 보고서 골격](404-V1-limit-analysis-report-outline) | 한계 분석 보고서의 목차와 각 절이 증명할 내용을 고정 | 서비스 동작 → 트래픽 → 부하 특성 → 자원 → 측정 → 결과 → 결정 |
+| [405 V1 한계 지점 실측 분석](405-V1-limit-analysis-measured) | 2026-09-20 실측으로 세 시나리오의 한계 지점과 장애 전파를 분석 | 조회 641 RPS에서도 p95 19.4 ms · 한계는 WS 약 1,700 연결·HikariCP 10·hot-row lock |
+| [406 SLI/SLO 기준 부하테스트 수정](406-V1-real-server-loadtest-redesign) | SLI/SLO 정의와 실제 BE 코드에 맞춰 부하테스트 대상 API와 판정 기준을 수정 | 픽스처 → 실제 API · 상태코드 → SLI good/bad 판정 |
+| [V1 한계 지점과 scale-out·scale-up](wiki-403-V1-한계-지점과-scale-out-scale-up) | 서비스·트래픽 가정에서 출발해 V1 한계를 수치로 증명하고 scale-out·scale-up 방향을 결정 | DAU 1,500 → 36,000 · SPOF · AI 기능 한계 가설 |
 
 <sub>[⬆ 목차로](#목차)</sub>
 
@@ -129,5 +149,21 @@ flowchart LR
 | [V2 DB 인프라 설계](V2의-DB-인프라-설계) | MySQL 조회·채팅 저장·인기 팟 경합 실측. 병목은 DB CPU가 아닌 커넥션 점유와 hot-row 경합 → 단일 writer OLTP로 판단 | **RDS for MySQL Single-AZ** (db.t4g.small) |
 | [V2 백엔드 애플리케이션 인프라 설계](V2의-백엔드-애플리케이션-인프라-설계) | REST·WebSocket이 한 JVM을 공유해 꼬리 지연이 전파되는 문제로 두 서비스를 분리, 실행 환경·비용·task 스펙 산정 | **ECS on EC2 + Spot** · REST t3.small × 2, WebSocket t3.small × 3 |
 | [V2 WebSocket 메시지 버스와 Redis 도입 설계](V2-WebSocket-메시지-버스와-Redis-도입-설계) | 서비스 분리 후 Simple Broker로는 인스턴스 간 전달이 안 되는 문제, Redis 용도·이벤트 계약·전달 보장과 장애 처리 | **Redis Pub/Sub** 를 fan-out 경로로 도입, 원본은 MySQL |
+| [V2 ECS 기반 전체 아키텍처 설계](V2-ECS-기반-전체-아키텍처-설계) | V1 Compose를 스테이지별 ECS on EC2 다중 클러스터로 전환. Prod·Non-Prod ALB, 서비스별 ASG(Capacity Provider), Redis Pub/Sub, RDS | **dev·stg·prod 클러스터 × rest·websocket·frontend·fastapi 서비스** · 기준 용량 On-Demand + REST Spot |
+| [ECS Task Auto Scaling 정책](ECS-Task-Auto-Scaling-정책) (작성 중) | 출퇴근 시간대 트래픽 편차에 맞춘 ASG·ECS Service Auto Scaling 정책 | 평시 3.9 RPS ↔ 출퇴근 평균 45.5 RPS(11.7배) · 순간 피크 91 RPS |
+| [V2 DB 무중단 마이그레이션 설계](V2-DB-무중단-마이그레이션-설계) | V1 MySQL 컨테이너 데이터를 RDS로 옮기는 방식 비교, 실행 절차, stg 리허설 측정 항목 | **읽기 전용 전환 + mysqldump 일괄 이관** · 쓰기 중단 수 초 · RDS 8.4.11 |
+
+<sub>[⬆ 목차로](#목차)</sub>
+
+---
+
+## 7. V2 모니터링과 장애 알림
+
+> V2를 운영하면서 장애를 사용자보다 먼저 알기 위한 관측·알림 설계입니다.
+
+| 문서 | 요약 | 최종 결정 |
+| --- | --- | --- |
+| [V2 중앙 집중식 모니터링 시스템 설계](V2-중앙-집중식-모니터링-시스템-설계) | V2 요구사항에서 모니터링이 답할 질문, 구조 후보 4개 비교, 로그·메트릭 수집 방식과 V2 구조 안의 배치 | **PLG(Prometheus·Loki·Grafana) + Alloy**, 트레이스는 Sentry · 모니터링 EC2 1대 |
+| [V2 서비스 장애 알림 체계 설계](V2-서비스-장애-알림-체계-설계) | 요청 경로의 장애 판단 지점 6곳, CloudWatch·Grafana 두 알림 경로, 규칙·채널 라우팅·켜는 순서 | **CloudWatch Alarm → EventBridge → Discord** + Grafana 규칙 6개 · prod page는 #incident |
 
 <sub>[⬆ 목차로](#목차)</sub>

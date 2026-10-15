@@ -13,6 +13,9 @@
 - [Docker Compose 운영](102-Docker-Compose-운영)
 - [V1 아키텍처 설계](103-V1-아키텍쳐-설계)
 - [초기 컨테이너 환경 구축](501-초기-컨테이너-환경-구축)
+- [배포 마일스톤](103-Milestones-Docker-Compose)
+- [V1 IaC 입력 명세](103-V1-IaC-Input-Spec)
+- [MySQL SSM 접근](405-MySQL-SSM-access-sprint-backlog)
 
 #### 2. [CI 파이프라인](Home#2-ci-파이프라인-설계)
 - [CI 파이프라인 설계](2단계-CI%28지속적-통합%29-파이프라인-설계)
@@ -28,13 +31,22 @@
 - [V2 확장 가정과 V1의 한계 지점](V2-서비스-확장-가정-및-V1의-한계-지점)
 - [부하테스트 시나리오 설계](V1의-핵심-사용자-여정-기반-부하테스트-시나리오-설계)
 - [V1 Socket 서버 부하 측정](V1의-Socket-서버-부하-측정)
+- [V1 Docker Compose 한계 분석](V1-Docker-Compose-구조의-한계-분석)
+- [V1 부하테스트 작업 기록](Home#v1-부하테스트-작업-기록)
 
 #### 6. [V2 인프라 설계](Home#6-v2-인프라-설계)
 - [Nginx → CloudFront·ALB](V2의-Nginx-인프라-설계)
 - [DB → RDS MySQL](V2의-DB-인프라-설계)
 - [백엔드 → ECS on EC2](V2의-백엔드-애플리케이션-인프라-설계)
 - [WebSocket → Redis Pub/Sub](V2-WebSocket-메시지-버스와-Redis-도입-설계)
+- [ECS 기반 전체 아키텍처](V2-ECS-기반-전체-아키텍처-설계)
+- [ECS Task Auto Scaling](ECS-Task-Auto-Scaling-정책)
+- [DB 무중단 마이그레이션](V2-DB-무중단-마이그레이션-설계)
+
+#### 7. [V2 모니터링과 장애 알림](Home#7-v2-모니터링과-장애-알림)
+- [중앙 집중식 모니터링](V2-중앙-집중식-모니터링-시스템-설계)
+- [장애 알림 체계](V2-서비스-장애-알림-체계-설계)
 
 ---
 
-<sub>1~3: 1~3단계 · 4: 1단계 · 5~6: 4단계</sub>
+<sub>1~3: 1~3단계 · 4: 1단계 · 5~7: 4단계</sub>
