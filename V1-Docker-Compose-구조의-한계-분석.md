@@ -258,6 +258,6 @@ V2가 모든 한계를 없애지는 않는다. 다음은 비용과 일정 때문
 | ECS 용량을 단일 AZ에 배치. AZ 장애 시 REST·WebSocket이 함께 중단될 수 있어 99.9%는 목표치이고 보장치가 아니다 | REL10-BP01은 최소 2개 AZ 배포를 권장 | [V2의 백엔드 애플리케이션 인프라 설계](https://github.com/100-hours-a-week/KTB4-3rd-CLOUD/wiki/V2%EC%9D%98-%EB%B0%B1%EC%97%94%EB%93%9C-%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98-%EC%9D%B8%ED%94%84%EB%9D%BC-%EC%84%A4%EA%B3%84) |
 | RDS Single-AZ로 AZ 장애 시 자동 failover가 없다 | Multi-AZ는 관리형 standby·failover 제공 | [V2의 DB 인프라 설계](https://github.com/100-hours-a-week/KTB4-3rd-CLOUD/wiki/V2%EC%9D%98-DB-%EC%9D%B8%ED%94%84%EB%9D%BC-%EC%84%A4%EA%B3%84) |
 | 모든 스테이지가 롤링 배포이고 Stg·Prod Blue/Green은 아직 적용하지 않았다 | REL08-BP04는 canary·blue/green 패턴을 권장 | 현재 V2 CD 구성 ([ECS circuit breaker](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html)) |
-| HikariCP pending의 원인과 WebSocket 연결 상한 약 1,700개의 원인은 아직 규명하지 않았다 | — | [wiki-403-V1-한계-지점과-scale-out-scale-up](https://github.com/100-hours-a-week/KTB4-3rd-CLOUD/wiki/wiki-403-V1-%ED%95%9C%EA%B3%84-%EC%A7%80%EC%A0%90%EA%B3%BC-scale-out-scale-up) |
+| HikariCP pending의 원인과 WebSocket 연결 상한 약 1,700개의 원인은 아직 규명하지 않았다 | — | |
 
 따라서 V2는 V1의 구조적 한계 중 **격리·수평 확장·자동 확장·무중단 배포·설정 일원화**를 해소하고, **AZ 단위 장애**와 **데이터 계층의 코드화**는 다음 단계의 과제로 남긴다.
