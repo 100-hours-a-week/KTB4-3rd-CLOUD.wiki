@@ -1,16 +1,18 @@
-# V2 ECS 기반 전체 아키텍처 설계
+
 
 - V2는 V1의 Prod·Dev EC2 2대 + Docker Compose 구조를 **ECS on EC2 다중 클러스터 구조**로 전환한다. 클러스터는 스테이지(dev / stg / prod) 단위로, ECS Service는 애플리케이션(rest / websocket / frontend / fastapi) 단위로 나눈다.
 - 네트워크는 V1 VPC를 공유하고 V2 전용 서브넷만 추가한다. 인터넷 진입점인 ALB와 데이터 서브넷만 2개 AZ에 두고, 애플리케이션 워크로드는 AZ-a 단일 배치로 시작한다.
 - ALB는 Prod 전용 ALB와 dev·stg가 공유하는 Non-Prod ALB 두 개로 나눈다. Non-Prod ALB는 서브도메인 host-header(`dev.moyeota.com`, `stg.moyeota.com`)로만 스테이지를 구분한다.
 - 서비스 간 용량·장애 경계는 클러스터가 아니라 같은 클러스터 안의 **서비스별 ASG(Capacity Provider)** 로 만든다. REST·WebSocket의 기준 용량은 On-Demand에 고정하고, Spot은 REST의 출퇴근·행사 추가분에만 쓴다.
 - REST와 WebSocket을 분리하면서 생긴 태스크 간 채팅 전달 문제는 Redis Pub/Sub로 해결한다. 채팅의 원본은 계속 MySQL이며, Prod DB는 RDS for MySQL Single-AZ로 전환한다.
+- FastAPI는 ALB에 노출하지 않는 **내부 전용 서비스**다. BE는 스테이지별 Service Connect 네임스페이스로 `http://fastapi:8000`을 호출하고, ALB의 `/ocr/*` 경로는 없앴다.
+- 각 클러스터에는 앱 서비스와 별도로 로그 수집용 **Alloy DAEMON 서비스**가 뜨고, 메트릭 수집 대상 태스크는 Cloud Map 프라이빗 DNS에 등록된다. 수집 서버(Prometheus·Loki·Grafana)는 ECS 클러스터 밖 ops 서브넷의 전용 EC2에 둔다.
 
 > 클러스터 분리는 격리의 "경계"를 만드는 것이고, 실제 권한·설정 접근 차단은 스테이지별 IAM Role, SSM 경로, 보안 그룹으로 완성된다. 같은 스테이지 안에서도 DB에 닿을 수 있는 것은 rest·websocket 태스크뿐이다.
 
-<img width="1721" height="1235" alt="image" src="https://github.com/user-attachments/assets/0dc48be9-ded1-4c7a-b837-c56ad4dcbaac" />
+![V2 아키텍처 전체 (ECS · 2026-10-18)](moyeota-v2-architecture-ecs.png)
 
-![V2 아키텍처 전체](moyeota-v2-architecture.png)
+> 원본: [`moyeota-v2-architecture-ecs.drawio`](moyeota-v2-architecture-ecs.drawio). 10/14 판 구조도([moyeota-v2-architecture.png](moyeota-v2-architecture.png))에 [11장](#11-ecs-구조-변경-2026-10-16--10-18)의 변경을 반영했다.
 
 <br>
 
@@ -53,10 +55,11 @@ V2는 V1 VPC(`10.20.0.0/16`)와 Internet Gateway를 새로 만들지 않고 참�
 | app-a | 10.20.40.0/24 | 2a | private-app | NAT | prod ECS 인스턴스·태스크 |
 | dev-a | 10.20.41.0/24 | 2a | private-dev | NAT | dev ECS, dev EC2(MySQL·Redis), 현재 stg ECS |
 | stg-a (예정) | 10.20.42.0/24 | 2a | private-app | NAT | stg 전용 |
+| ops-a | 10.20.43.0/24 | 2a | private-ops | NAT | 중앙 모니터링 호스트 (Prometheus·Loki·Grafana) |
 | data-a | 10.20.100.0/24 | 2a | private-data | VPC 로컬만 | RDS, ElastiCache primary |
 | data-b | 10.20.101.0/24 | 2c | private-data | VPC 로컬만 | 서브넷 그룹 2번째 AZ, ElastiCache replica |
 
-public / private-app / private-data 3계층을 유지한다. 데이터 서브넷의 라우트 테이블에는 인터넷 경로가 없어, DB와 Redis는 VPC 내부에서만 닿는다.
+public / private-app / private-data 3계층을 유지하고, 감시 대상(ECS)과 장애 도메인을 나누기 위해 모니터링 전용 private-ops 서브넷을 따로 둔다. 데이터 서브넷의 라우트 테이블에는 인터넷 경로가 없어, DB와 Redis는 VPC 내부에서만 닿는다.
 
 stg는 지금 dev 서브넷을 함께 쓰고 있다. 그러나 stg를 "Prod와 같은 인프라 구성, 사양만 축소"로 두기로 한 결정과 맞지 않고, dev 실험이 IP를 소진하거나 경로를 바꾸면 stg가 함께 영향을 받는다. 그래서 stg 전용 `stg-a` 서브넷을 신설하기로 했다.
 
@@ -70,7 +73,7 @@ ALB는 2개 AZ의 public 서브넷이 필수이므로 public-a·b에 걸쳐 두�
 
 ### 2.3 외부 출구
 
-private 서브넷의 외부 통신(ECR·SSM API, 외부 AI·교통 API)은 AZ-a의 NAT Gateway 1개로 나간다. ECR 이미지 레이어가 S3에서 내려오므로, NAT 데이터 처리 비용을 줄이기 위해 무료인 S3 Gateway Endpoint를 추가할 계획이다. Interface Endpoint는 시간당 비용이 있어 보류했다.
+private 서브넷의 외부 통신(ECR·SSM API, 외부 AI·교통 API)은 AZ-a의 NAT Gateway 1개로 나간다. ECR 이미지 레이어와 Loki 로그 블록이 S3로 오가므로, NAT 데이터 처리 비용을 줄이기 위해 무료인 S3 Gateway Endpoint를 private 워크로드 라우트 테이블(app·dev·ops)에 붙였다. Interface Endpoint는 시간당 비용이 있어 보류했다.
 
 <br>
 
@@ -85,11 +88,13 @@ ECS 태스크 네트워크 모드는 `awsvpc`로 한다. 태스크마다 ENI와 
 | 인스턴스 SG | 스테이지의 모든 ECS 인스턴스 | **없음** | 앱 트래픽은 태스크 SG로, 운영 접근은 SSM |
 | rest·websocket 태스크 SG | rest·websocket 태스크 | 8080·8090 ← 해당 ALB SG | 앱 포트 + Actuator 관리 포트 |
 | frontend 태스크 SG | Next.js 태스크 | 3000 ← 해당 ALB SG | |
-| fastapi 태스크 SG | FastAPI 태스크 | 8000 ← 해당 ALB SG | |
+| fastapi 태스크 SG | FastAPI 태스크 | 8000 ← 같은 스테이지 rest·websocket 태스크 SG | Service Connect 호출만. ALB SG 규칙 없음 |
+| 모니터링 SG | 모니터링 호스트 | 3100 ← 스테이지 인스턴스 SG, 3000 ← Non-Prod ALB SG(선택) | Alloy 로그 push, Grafana 접근 |
+| (태스크 SG 추가 규칙) | rest·websocket·fastapi 태스크 | 8090·8000 ← 모니터링 SG | Prometheus scrape. 앱 트래픽 포트와 분리 |
 | Redis SG | 스테이지 ElastiCache | 6379 ← 같은 스테이지 rest·websocket 태스크 SG | |
 | dev EC2 SG | dev MySQL·Redis 호스트 | 3306·6379 ← dev rest·websocket 태스크 SG | |
 
-보안 그룹을 출발지로 참조하면 태스크 IP가 바뀌어도 규칙을 고칠 필요가 없다. 그리고 **스테이지를 넘는 규칙은 만들지 않는다.** stg 태스크 SG는 prod 데이터 SG의 출발지에 절대 들어가지 않는다. frontend·fastapi 태스크에는 데이터 계층 경로가 없으므로, frontend가 뚫려도 DB에 접근할 수 없다.
+보안 그룹을 출발지로 참조하면 태스크 IP가 바뀌어도 규칙을 고칠 필요가 없다. 그리고 **스테이지를 넘는 규칙은 만들지 않는다.** stg 태스크 SG는 prod 데이터 SG의 출발지에 절대 들어가지 않는다. frontend·fastapi 태스크에는 데이터 계층 경로가 없으므로, frontend가 뚫려도 DB에 접근할 수 없다. fastapi는 인터넷 쪽 진입 경로도 없어, 같은 스테이지 BE 태스크만 닿을 수 있다.
 
 EC2 기반 ECS에서는 같은 호스트의 태스크가 IMDS로 인스턴스 Role 자격 증명을 얻어 다른 태스크의 자격 증명까지 가져갈 수 있다(2025년 공개된 ECScape 연구). 이를 막기 위해 모든 인스턴스에 `ECS_AWSVPC_BLOCK_IMDS=true`와 IMDSv2 필수·hop limit 1을 적용한다.
 
@@ -105,7 +110,7 @@ EC2 기반 ECS에서는 같은 호스트의 태스크가 IMDS로 인스턴스 Ro
 | stg | stg.moyeota.com | Non-Prod ALB |
 | dev | dev.moyeota.com | Non-Prod ALB |
 
-dev·stg는 서브도메인 DNS로 구분하고, 두 호스트를 담은 ACM 인증서를 Route 53 DNS 검증으로 발급해 Non-Prod ALB의 HTTPS 리스너에 붙인다. V1에서 이미 `dev.moyeota.com`에 API 서브도메인과 ACM 인증서를 등록해 두었기 때문에, V2 dev는 DNS를 당분간 V1에 두고 V1·V2를 병행한 뒤 전환한다.
+dev·stg는 서브도메인 DNS로 구분하고, 두 호스트를 담은 ACM 인증서를 Route 53 DNS 검증으로 발급해 Non-Prod ALB의 HTTPS 리스너에 붙인다. V1에서 이미 `dev.moyeota.com`에 API 서브도메인과 ACM 인증서를 등록해 두었기 때문에, V2 dev는 DNS를 당분간 V1에 두고 V1·V2를 병행했다. 10/15 V2 dev 전체 점검을 통과한 뒤 10/16 `dev.moyeota.com` 레코드를 V2 state로 가져와 Non-Prod ALB alias로 전환했다. dev 서비스는 운영 시간(09~24시) 밖에 0개이므로 그 시간대에는 503이 응답된다.
 
 ### 4.2 Prod ALB와 Non-Prod ALB 분리
 
@@ -133,8 +138,10 @@ ECS Service마다 전용 `ip` 타입 Target Group을 하나씩 두고, 서비스
 |---|---|---|---|---|---|
 | 0 | `/api/wss` | websocket | 1 (컷오버 전 100) | 200 | 300 |
 | 1 | `/api/*` | rest | 2 (101) | 201 | 301 |
-| 2 | `/ocr/*` | fastapi | 3 (102) | 202 | 302 |
+| 2 | ~~`/ocr/*`~~ | fastapi | 규칙 없음 (내부 전용) | — | — |
 | 3 | `/*` | frontend | 4 (103) | 203 | 303 |
+
+fastapi는 순서 2 자리를 비워 두고 규칙을 만들지 않는다. FastAPI 라우터에는 `/ocr` 접두사가 없어 이 경로는 원래부터 404였고, 호출하는 곳은 BE뿐이었다. 우선순위 번호는 그대로 두어 frontend가 `/*`로 가장 마지막에 평가되게 한다.
 
 `/api/wss`는 `/api/*`보다 먼저 평가해야 한다. 순서가 바뀌면 WebSocket Upgrade 요청이 rest로 간다. SockJS를 쓰지 않아 엔드포인트가 하나뿐이므로 와일드카드도 붙이지 않는다.
 
@@ -142,10 +149,12 @@ Prod는 기존 Compose 호스트에서 ECS로 한 번에 넘어가야 하므로 
 
 | 헬스체크 | rest · websocket | frontend | fastapi |
 |---|---|---|---|
-| 포트 | 8090 (Actuator 관리 포트) | 3000 | 8000 |
-| 경로 | `/actuator/health/readiness` | `/` | `/health` |
-| 정상 코드 | 200-399 | 200-399 | 200-399 |
-| deregistration delay | rest 30초 / websocket 120초 | 30초 | 30초 |
+| 포트 | 8090 (Actuator 관리 포트) | 3000 | ALB 헬스체크 없음 |
+| 경로 | `/actuator/health/readiness` | `/` | (컨테이너 헬스체크 `/health` 검토) |
+| 정상 코드 | 200-399 | 200-399 | — |
+| deregistration delay | rest 30초 / websocket 120초 | 30초 | — |
+
+fastapi는 Target Group이 없어 ALB 헬스체크와 circuit breaker의 대상 그룹 판정을 받지 못한다. 앱이 떠 있지만 응답하지 못하는 상태를 배포 단계에서 잡으려면 Task Definition 컨테이너 헬스체크(`/health`)가 필요하며, 남은 결정으로 둔다.
 
 Spring 서비스는 Actuator를 앱 포트(8080)와 분리된 관리 포트(8090)에서만 노출한다. 8080의 `/actuator/health`를 보고 정상 코드를 4xx까지 넓히면 404도 healthy가 되어, 헬스체크가 "프로세스가 떠 있는가"만 보고 기동 완료·DB 연결 같은 readiness는 보지 못한다. 그러면 롤링 배포 중 준비되지 않은 태스크로 트래픽이 들어가고, circuit breaker도 실패를 감지하지 못한다. 그래서 8090의 readiness 경로와 200-399를 유지한다.
 
@@ -204,6 +213,8 @@ Spot은 REST 추가 용량에만 쓴다. Spot을 확보하지 못해도 On-Deman
 
 rest와 websocket은 같은 BE 이미지를 쓰고 `APP_ROLE` 환경 변수로 실행 역할을 구분한다. ECS Service만 두 개로 나누면 두 태스크 모두에 REST와 WebSocket 기능이 그대로 뜨기 때문에, BE가 이 값으로 REST 컨트롤러·STOMP endpoint·Redis listener를 조건부로 등록해야 실제 자원이 분리된다. frontend·fastapi 스펙은 측정값이 없어 general-od 호스트당 2태스크가 들어가는 잠정값이다.
 
+ECS 서비스 모듈은 모든 앱 컨테이너에 `TZ=Asia/Seoul`을 기본으로 넣는다. 컨테이너 기본 시간대가 UTC라 로그 시각과 시간대 의존 처리(스케줄러·만료 시각)가 어긋나기 때문이다. 서비스 `environment`에 `TZ`를 따로 주면 그 값이 우선한다.
+
 ### 5.5 배치 전략과 오토스케일링
 
 스케일링은 2단계로 한다. Service Auto Scaling이 태스크 수를 정하고, Capacity Provider의 managed scaling이 그 태스크를 올릴 인스턴스 수를 맞춘다. ASG를 직접 스케일링하지 않으므로, 태스크가 있는 인스턴스는 managed termination protection과 managed draining으로 보호된다.
@@ -219,6 +230,56 @@ REST의 기준 2태스크는 항상 On-Demand에 두고 3번째 태스크부터 
 WebSocket은 자동 scale-in으로 태스크가 내려가면 그 태스크에 붙은 연결이 모두 끊기므로 scale-in을 막는다. 동적 지표는 태스크당 STOMP 세션 수가 맞지만, 앱이 이 지표를 발행하기 전까지는 CPU로 scale-out만 한다. rest max 6은 "태스크 수 × HikariCP 풀 크기"가 DB 연결 예산 안에 들어오는지로 다시 확정해야 한다.
 
 모든 서비스는 롤링 배포(min 100% / max 200%)와 deployment circuit breaker 자동 롤백을 쓴다. Stg·Prod는 Blue/Green으로 바꾸는 것이 목표다.
+
+### 5.6 서비스 간 내부 호출: Service Connect
+
+FastAPI(OCR·미터기 분석)를 부르는 곳은 BE뿐이다. 외부에 열어 둘 이유가 없으므로 ALB 경로를 없애고, 같은 스테이지 안에서 ECS Service Connect로만 호출한다.
+
+```text
+rest 태스크 (rest 컨테이너 + Service Connect 프록시)
+  → 네임스페이스 <stage>.moyeota-v2.local 에서 fastapi 해석
+  → fastapi 태스크 ENI :8000 (awsvpc, 태스크 간 직접 연결 · ALB 미경유)
+```
+
+| 항목 | 결정 |
+|---|---|
+| 네임스페이스 | 클러스터마다 HTTP 네임스페이스 `<stage>.moyeota-v2.local` (클러스터 기본값) |
+| 역할 | fastapi = server (`port_name`·`discovery_name`·별칭 `fastapi:8000`), rest·websocket = client 프록시 |
+| 호출 주소 | rest `environment`의 `AI_BASE_URL=http://fastapi:8000` |
+| 보안 그룹 | fastapi 태스크 SG 8000 ← 같은 스테이지 rest·websocket 태스크 SG |
+| 적용 범위 | `ecs_service_connect_stages`에 넣은 스테이지만. 현재 dev, stg·prod는 클러스터 생성 시 함께 추가 |
+
+네임스페이스를 스테이지마다 나누었으므로 호출 주소가 dev·stg·prod 모두 `http://fastapi:8000`으로 같고, dev 태스크가 이름으로 prod fastapi를 찾을 수 없다. AI 주소는 비밀이 아니고 스테이지마다 같은 값이라 SSM이 아니라 일반 환경 변수로 둔다. 처음에는 Spring 속성 키에 맞춘 `MOYEOTA_AI_BASE_URL`로 넣었지만, BE `application-*.yaml`이 `${AI_BASE_URL}`을 읽으므로 BE가 정한 이름으로 바꾸었다.
+
+Service Connect 프록시는 같은 태스크 안의 사이드카 컨테이너로 붙으므로 ENI를 더 쓰지 않는다. 다만 태스크 CPU·메모리를 나눠 쓴다. rest는 CPU를 컨테이너에 전부 할당(1024/1024)했고 메모리 여유가 64MiB이므로, 프록시 때문에 자원 부족이나 OOM이 보이면 `container_cpu`·`container_memory`를 낮춘다. 또 server 쪽 fastapi Task Definition에는 이름 붙은 포트(`portMappings.name = fastapi`)가 있어야 하므로, Service Connect를 켜기 전에 해당 revision이 CD로 배포돼 있어야 한다.
+
+### 5.7 클러스터 공통 서비스: Alloy DAEMON과 메트릭 디스커버리
+
+중앙 모니터링을 붙이면서 각 스테이지 클러스터에 앱 외 구성 요소가 두 가지 늘었다. 설계 상세는 [V2 중앙 집중식 모니터링 시스템 설계](V2-중앙-집중식-모니터링-시스템-설계)를 따른다.
+
+| 구성 요소 | 단위 | 동작 | ECS 구조에 주는 영향 |
+|---|---|---|---|
+| Alloy (`alloy` 서비스) | 클러스터당 1개, `DAEMON` | 모든 컨테이너 인스턴스에 1개씩 떠서 같은 호스트 태스크의 docker 로그를 읽어 Loki(:3100)로 push | host 네트워크라 ENI를 쓰지 않음. Capacity Provider 전략을 쓸 수 없어 `launch_type = EC2` |
+| Cloud Map 서비스 디스커버리 | 스테이지 × 서비스 | rest·websocket·fastapi 태스크를 `<stage>-<service>-metrics.monitor.moyeota.internal` A 레코드로 등록·해제 | ECS Service에 `service_registries` 추가. Prometheus가 `dns_sd_configs`로 조회 |
+
+태스크는 계속 awslogs로 CloudWatch에 로그를 보내고, Alloy는 Docker의 dual logging 캐시를 읽어 Loki에도 보낸다. 그래서 앱과 Task Definition을 바꾸지 않고 로그 수집을 붙일 수 있다. awsvpc 태스크는 배포·스케일링 때마다 IP가 바뀌므로, 메트릭 수집 대상은 고정 IP 대신 Cloud Map 이름으로 찾는다. 컨테이너 헬스체크가 실패한 태스크는 디스커버리에서 빠진다.
+
+메트릭 디스커버리 네임스페이스(`monitor.moyeota.internal`, 프라이빗 DNS)는 Service Connect 네임스페이스(`<stage>.moyeota-v2.local`, HTTP)와 별개다. 레코드 이름도 Service Connect 이름(`rest`·`fastapi`)과 겹치지 않게 `-metrics`를 붙였다.
+
+DAEMON 태스크는 호스트에 메모리 예약 여유가 없으면 뜨지 않는다. 그래서 Alloy 실행 태스크 수가 인스턴스 수보다 적은 경우와 Loki 전송 유실(`final error sending batch`)을 CloudWatch 알람으로 본다. 현재 Alloy는 `monitoring_alloy_stages = ["dev"]`로 dev 클러스터에만 켜 두었고, stg·prod는 클러스터 생성 후 단계적으로 넓힌다.
+
+### 5.8 dev 운영 시간 스케줄
+
+dev EC2(MySQL·Redis) 호스트만 끄면 dev 태스크가 밤새 DB 연결 실패를 반복하고, Spot 인스턴스도 그대로 남는다. ASG desired·min을 직접 0으로 내리면 managed scaling이 곧바로 다시 늘리므로, ASG가 아니라 **서비스 desiredCount**를 내린다.
+
+| 시각 (KST) | 대상 | 동작 |
+|---|---|---|
+| 09:00 | dev EC2 | StartInstances |
+| 09:05 | dev ECS 서비스 (rest·websocket·frontend·fastapi) | desiredCount → locals의 desired (1) |
+| 23:55 | dev ECS 서비스 | desiredCount → 0 → managed scaling이 shared-spot ASG를 0대로 축소 |
+| 24:00 | dev EC2 | StopInstances |
+
+EventBridge Scheduler가 `ecs:UpdateService`·`ec2:Start/StopInstances`를 Lambda 없이 직접 호출하고, Scheduler Role은 dev 서비스와 dev 호스트에만 권한이 있다. 앱이 DB·Redis보다 늦게 뜨고 먼저 내려가도록 5분씩 간격을 두었다. ECS 서비스 모듈이 `desired_count` 변경을 무시하므로 야간에 apply해도 Terraform이 1로 되돌리지 않는다. Alloy(DAEMON)는 managed scaling 계산과 scale-in 보호에서 빠지므로 따로 내리지 않는다.
 
 <br>
 
@@ -259,10 +320,12 @@ Redis는 단일 스레드이고, fan-out 송신량은 "발행량 × 구독 태�
 |---|---|---|
 | 컨테이너 인스턴스 Role | 스테이지 | ECS agent 액션을 **자기 클러스터로만** 제한 + SSM. 이미지·로그·설정 권한 없음 |
 | Task Execution Role | 스테이지 | ECR pull, 로그 전송, **자기 스테이지 SSM 경로만** 읽기 |
-| Task Role | 스테이지 × 서비스 | ECS Exec 채널만. 앱 권한은 필요가 확인될 때 추가 |
+| Task Role | 스테이지 × 서비스 | ECS Exec 채널 + 확인된 앱 권한만 (rest: 이미지 버킷 `tmp`·`profile`·`meter`·`transfer` 읽기·쓰기) |
 | Deploy Role | 스테이지 | GitHub OIDC로만 assume, 자기 클러스터 서비스만 갱신, 자기 스테이지 Role만 PassRole |
 
 인스턴스 Role을 관리형 정책 대신 자기 클러스터로 좁힌 이유는, dev Launch Template에 prod 클러스터 이름이 잘못 들어가도 등록 자체가 거부되게 하기 위해서다. Deploy Role은 앱 레포의 GitHub Environment(`dev` / `staging` / `production`)를 OIDC 토큰의 `sub` 조건으로 확인하므로, dev 배포 워크플로가 prod 서비스를 갱신할 수 없다.
+
+rest Task Role의 이미지 버킷 권한은 dev DNS 전환 전에 추가했다. V2 인스턴스는 `ECS_AWSVPC_BLOCK_IMDS=true`·hop limit 1이라 태스크가 인스턴스 Role로 넘어가지 못하고 Task Role만 쓴다. presigned URL 서명과 `HeadObject`·`CopyObject`가 모두 Task Role 자격 증명으로 나가므로, V1 인스턴스 프로파일에 콘솔로 고친 권한을 Task Role로 옮겨야 V2 전환 후에도 미터기·이체 사진 제출이 동작한다.
 
 Task Execution Role은 아직 스테이지당 1개다. 같은 스테이지의 frontend가 DB 비밀번호를 주입받을 수 없도록 서비스별로 나누는 것을 다음 단계로 둔다.
 
@@ -299,9 +362,11 @@ Dev·Prod는 기존 브랜치 정책을 유지하고, 그 사이에 `release/*` 
 | 이미지 | 빌드 산출물 그대로 | rc 이미지 digest | Stg와 같은 digest |
 | 인증 | OIDC → dev Deploy Role | OIDC → stg Deploy Role | OIDC → prod Deploy Role + 승인자 |
 
-배포 액션은 digest로 고정된 이미지만 받아, 서비스의 최신 Task Definition에서 이미지만 바꾼 새 revision을 등록하고 서비스 배포가 완료될 때까지 기다린다. circuit breaker 롤백이나 시간 초과는 모두 실패로 끝낸다. BE 이미지는 rest·websocket 두 서비스에, FE 이미지는 frontend에 배포한다.
+배포 액션은 digest로 고정된 이미지만 받아, 서비스의 최신 Task Definition에서 이미지만 바꾼 새 revision을 등록하고 서비스 배포가 완료될 때까지 기다린다. circuit breaker 롤백이나 시간 초과는 모두 실패로 끝낸다. BE 이미지는 rest·websocket 두 서비스에, FE 이미지는 frontend에, AI 이미지(`moyeota/ai`)는 fastapi에 배포한다. AI 레포(KTB4-3rd-AI)도 같은 스테이지별 Deploy Role을 OIDC로 assume한다.
 
-dev는 `dev.moyeota.com` DNS가 V1을 가리키는 동안 V1 dev CD를 지우지 않고 V2 dev CD를 함께 돌린다. 같은 CI 산출물을 V1 EC2와 V2 ECS에 각각 배포하고, DNS를 Non-Prod ALB로 넘길 때 V1 dev CD를 제거한다.
+dev는 `dev.moyeota.com` DNS가 V1을 가리키는 동안 V1 dev CD를 지우지 않고 V2 dev CD를 함께 돌렸다. 10/16 DNS를 Non-Prod ALB로 넘겼고, 롤백에 대비해 V1 dev EC2·dev CD는 며칠 유지한 뒤 정리한다.
+
+서비스가 `task_definition` 변경을 무시하므로, Terraform으로 바꾼 환경 변수(예: `AI_BASE_URL`, `TZ`)나 Service Connect용 포트 이름은 다음 CD 실행 때 새 revision으로 반영된다.
 
 <br>
 
@@ -309,10 +374,12 @@ dev는 `dev.moyeota.com` DNS가 V1을 가리키는 동안 V1 dev CD를 지우지
 
 | 항목 | 구성 |
 |---|---|
-| 로그 | 서비스별 CloudWatch 로그 그룹 (보존 dev 7일 / stg 14일 / prod 30일) |
+| 로그 | 서비스별 CloudWatch 로그 그룹 (보존 dev 7일 / stg 14일 / prod 30일) + Alloy → Loki |
+| 메트릭 | Prometheus가 Cloud Map 이름으로 태스크 `:8090/actuator/prometheus`·`:8000/metrics` scrape |
+| 알림 | Grafana 알림 규칙 + CloudWatch 알람(태스크 수 미달·Prod ALB 5xx·대상 그룹·Alloy 유실·모니터링 하트비트) → Discord |
 | Container Insights | dev 끔 / stg 켬 / prod enhanced |
 | 운영 접근 | SSH 없음. 인스턴스는 SSM Session Manager, 태스크는 ECS Exec (prod는 운영자 그룹만) |
-| 비용 스케줄 | dev EC2 09:00–24:00 자동 시작·중지, stg는 QA 기간에만 기동 |
+| 비용 스케줄 | dev EC2 09:00–24:00 자동 시작·중지, dev ECS 서비스 09:05–23:55 (5.8), stg는 QA 기간에만 기동 |
 | 장애 실험 (stg) | AWS FIS로 websocket 태스크 종료, rest Spot 회수, 컨테이너 인스턴스 drain |
 
 Stg의 장애 실험은 아래를 확인하기 위한 것이다.
@@ -321,20 +388,42 @@ Stg의 장애 실험은 아래를 확인하기 위한 것이다.
 - rest Spot 인스턴스가 회수될 때 2분 안에 drain되고 다른 인스턴스에 대체 태스크가 뜨는지
 - 인스턴스 절반이 drain될 때 배치 제약(호스트당 1태스크, 역할별 호스트) 아래에서 Capacity Provider가 인스턴스를 늘리는지
 
-중앙 집중식 모니터링 구축은 다음 마일스톤에서 다룬다.
+중앙 집중식 모니터링(PLG + Alloy)은 ops 서브넷의 전용 EC2 1대로 구축했다. ECS 클러스터와 다른 장애 도메인에 두어, 클러스터가 흔들릴 때도 수집·알림이 살아 있게 했다. 상세는 [V2 중앙 집중식 모니터링 시스템 설계](V2-중앙-집중식-모니터링-시스템-설계)와 [V2 서비스 장애 알림 체계 설계](V2-서비스-장애-알림-체계-설계)를 참고한다.
+
+<br>
+
+## 11. ECS 구조 변경 (2026-10-16 ~ 10-18)
+
+10/14 판 이후 dev에 적용하면서 바뀐 ECS 구조를 정리한다. 본문 각 절에는 이미 반영했고, 이 절은 무엇이 왜 바뀌었는지 한곳에서 보기 위한 것이다.
+
+| 영역 | 10/14 판 | 현재 | 근거 |
+|---|---|---|---|
+| fastapi 노출 | ALB `/ocr/*` (prod 30 · dev 302) + ip Target Group | **내부 전용**. 규칙·Target Group·ALB→태스크 SG 규칙 삭제 | 호출 주체가 BE뿐, `/ocr` 경로는 실제로 404 |
+| BE → AI 호출 | BE 이미지 내부 기본값 | Service Connect `http://fastapi:8000`, rest에 `AI_BASE_URL` 주입 (5.6) | 스테이지별 네임스페이스로 주소 통일·스테이지 격리 |
+| fastapi 태스크 SG | 8000 ← ALB SG | 8000 ← 같은 스테이지 rest·websocket 태스크 SG | Service Connect 프록시가 태스크 ENI로 직접 연결 |
+| 클러스터 구성 | 앱 서비스 4개 | 앱 서비스 4개 + **Alloy DAEMON** (5.7) | 앱 변경 없이 컨테이너 로그를 Loki로 수집 |
+| ECS Service 등록 | ALB Target Group만 | + Cloud Map `<stage>-<svc>-metrics` (rest·websocket·fastapi) | awsvpc 태스크 IP 변동 대응, Prometheus dns_sd |
+| 태스크 SG | 앱 포트 ← ALB SG | + 8090·8000 ← 모니터링 SG | scrape 경로를 앱 트래픽과 분리 |
+| 서브넷 | public · app · dev · data | + **ops-a 10.20.43.0/24** (모니터링 호스트), S3 Gateway Endpoint | 감시 대상과 다른 장애 도메인, NAT 비용 |
+| dev 운영 시간 | dev EC2만 09–24시 | + dev ECS 서비스 09:05–23:55 desiredCount 스케줄 (5.8) | Spot ASG를 야간 0대로 축소 |
+| 컨테이너 환경 | — | 모든 앱 컨테이너 `TZ=Asia/Seoul` 기본값 | 로그·시간대 의존 처리 일치 |
+| rest Task Role | ECS Exec 채널만 | + 이미지 버킷 읽기·쓰기 | IMDS 차단으로 인스턴스 Role 사용 불가 |
+| dev 진입점 | `dev.moyeota.com` → V1 EC2 | → Non-Prod ALB alias (10/16) | V2 dev 전체 점검 통과 |
 
 <br>
 
 ## 최종 구성
 
-V2의 전체 구조는 `Route 53 → (CloudFront) → Prod ALB / Non-Prod ALB → 스테이지별 ECS 클러스터 → 서비스별 ASG 위의 태스크 → RDS · ElastiCache`로 정리된다.
+V2의 전체 구조는 `Route 53 → (CloudFront) → Prod ALB / Non-Prod ALB → 스테이지별 ECS 클러스터 → 서비스별 ASG 위의 태스크 (rest → Service Connect → fastapi) → RDS · ElastiCache`로 정리되고, 관측 경로는 `태스크 → Alloy·Cloud Map → ops 서브넷 모니터링 호스트 → Discord`로 따로 흐른다.
 
 | 영역 | 최종 결정 |
 |---|---|
 | 실행 환경 | ECS on EC2, 스테이지별 클러스터(dev / stg / prod), 서비스별 ECS Service |
 | 네트워크 | V1 VPC 공유, public / private-app / private-data 3계층, 워크로드 AZ-a 단일, NAT 1개 |
 | 진입점 | Prod ALB(prod 전용) + Non-Prod ALB(dev·stg host 기반), 서비스별 ip Target Group |
-| 격리 | 스테이지: 클러스터·IAM·SSM 경로·서브넷 / 서비스: ASG·태스크 SG |
+| 격리 | 스테이지: 클러스터·IAM·SSM 경로·서브넷·Service Connect 네임스페이스 / 서비스: ASG·태스크 SG |
+| 내부 호출 | fastapi 내부 전용, BE → Service Connect `http://fastapi:8000` |
+| 관측 | 클러스터별 Alloy DAEMON → Loki, Cloud Map 디스커버리 → Prometheus, ops 서브넷 전용 모니터링 호스트 |
 | 용량 | 기준 용량 On-Demand, REST 추가분만 Spot, 출퇴근 예약 스케일링, WebSocket scale-in 금지 |
 | 데이터 | Prod RDS Single-AZ, Redis Pub/Sub fan-out (prod replica 포함), dev는 컨테이너 |
 | 배포 | digest 기반 승격 (dev → stg → 승인 → prod), 스테이지별 OIDC Deploy Role |
@@ -348,17 +437,3 @@ V2의 전체 구조는 `Route 53 → (CloudFront) → Prod ALB / Non-Prod ALB �
 
 <br>
 
-## 남은 결정과 다음 단계
-
-| 항목 | 현재 | 다음 단계 |
-|---|---|---|
-| 배포 일정 | dev 클러스터에 rest·websocket만 배포 | 10/16 stg 배포 → 10/17 QA → 10/19 prod 배포 |
-| stg 서브넷 | dev 서브넷 공유 | stg-a 신설 |
-| Prod DB | Compose MySQL 컨테이너 | RDS 생성과 무중단 마이그레이션 시나리오 확정 |
-| Prod 진입점 | HTTP, 인터넷 전체 허용 | ACM 인증서 연결, CloudFront 도입 후 prefix list로 제한 |
-| Prod 컷오버 | Compose 호스트가 실트래픽 처리 | ECS 규칙 전환 후 Compose 호스트 제거 |
-| Task Execution Role | 스테이지당 1개 | 서비스별 분리 |
-| WebSocket 스케일링 지표 | CPU | STOMP 세션 수 커스텀 지표 |
-| 배포 방식 | 롤링 | Stg·Prod Blue/Green |
-| fastapi 외부 노출 | `/ocr/*` ALB 규칙 있음 | 담당자와 논의 후 결정 (내부 전용이면 Service Connect만) |
-| ALB 2-AZ 대상 | AZ-a에만 대상 | AZ-c에 최소 대상을 둘지 결정 |
