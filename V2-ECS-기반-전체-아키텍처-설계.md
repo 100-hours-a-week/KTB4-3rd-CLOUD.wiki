@@ -10,9 +10,8 @@
 
 > 클러스터 분리는 격리의 "경계"를 만드는 것이고, 실제 권한·설정 접근 차단은 스테이지별 IAM Role, SSM 경로, 보안 그룹으로 완성된다. 같은 스테이지 안에서도 DB에 닿을 수 있는 것은 rest·websocket 태스크뿐이다.
 
-![V2 아키텍처 전체 (ECS · 2026-10-18)](moyeota-v2-architecture-ecs.png)
+<img width="2684" height="2662" alt="image" src="https://github.com/user-attachments/assets/bd934ef5-6b56-47f5-8695-74ceafacbfe9" />
 
-> 원본: [`moyeota-v2-architecture-ecs.drawio`](moyeota-v2-architecture-ecs.drawio). 10/14 판 구조도([moyeota-v2-architecture.png](moyeota-v2-architecture.png))에 [11장](#11-ecs-구조-변경-2026-10-16--10-18)의 변경을 반영했다.
 
 <br>
 
